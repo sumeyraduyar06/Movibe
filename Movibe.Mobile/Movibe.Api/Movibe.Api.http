@@ -1,0 +1,6 @@
+@Movibe.Api_HostAddress = http://localhost:5103
+
+GET {{Movibe.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

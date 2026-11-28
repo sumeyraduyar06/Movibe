@@ -1,3 +1,7 @@
 <Solution>
-  <Project Path="Movibe.Mobile/Movibe.Mobile.csproj" />
+  <Project Path="Movibe.Api/Movibe.Api.csproj" Id="c37e2894-d896-40ec-955f-62a9ff0906b1" />
+  <Project Path="Movibe.Mobile/Movibe.Mobile.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
+  <Project Path="Movibe.Shared/Movibe.Shared.csproj" Id="36c56aa7-b5e7-4fb4-ba3d-51d4b3a330fc" />
 </Solution>
