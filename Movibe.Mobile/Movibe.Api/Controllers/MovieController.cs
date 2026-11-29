@@ -5,7 +5,7 @@ namespace Movibe.Api.Controllers
 {
     [ApiController]
     [Route("api/movies")]
-    public class MovieController : ControllerBase
+    public class MovieController : ControllerBase //tarayıcıdan gelen isteği aldı
     {
         private readonly TmdbService _tmdbService;
 

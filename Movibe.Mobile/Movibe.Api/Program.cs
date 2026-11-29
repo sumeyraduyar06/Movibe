@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -20,6 +22,18 @@ builder.Services.AddHttpClient<Movibe.Api.TmdbService>(client =>
     client.BaseAddress = new Uri("https://api.themoviedb.org/3/");
     client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
 });
+
+
+//verilen puanın hangi veritabanına bağlanacağı
+var connectionString = builder.Configuration.GetConnectionString("MovibeDb") ?? throw new InvalidOperationException("MovibeDb bağlantı bilgisi bulunamadı.");
+
+builder.Services.AddDbContext<Movibe.Api.AppDbContext>(options => options.UseNpgsql(connectionString));
+
+
+builder.Services.AddScoped<Movibe.Api.RatingService>();
+builder.Services.AddScoped<Movibe.Api.WatchlistService>();
+
+
 
 var app = builder.Build();
 

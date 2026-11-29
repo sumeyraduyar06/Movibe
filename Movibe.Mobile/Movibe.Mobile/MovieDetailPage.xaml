@@ -1,0 +1,76 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Movibe.Mobile.MovieDetailPage">
+
+    <ScrollView BackgroundColor="#100E14">
+    <VerticalStackLayout Padding="24" Spacing="16">
+
+        <Label Text="Movibe"
+               FontSize="26"
+               FontAttributes="Bold"
+               TextColor="#C797FF" />
+
+        <Image Source="{Binding PosterUrl}"
+               HeightRequest="300"
+               Aspect="AspectFit"
+               SemanticProperties.Description="Film afişi" />
+
+        <Label Text="{Binding Title}"
+               FontSize="28"
+               FontAttributes="Bold"
+               TextColor="#FAF6FF" />
+        <Label Text="{Binding RuntimeMinutes, StringFormat='Süre: {0} dk'}"
+               FontSize="14"
+               TextColor="#C797FF" />
+
+        <Label Text="Konusu"
+               FontSize="20"
+               FontAttributes="Bold"
+               TextColor="#FAF6FF"
+               Margin="0,8,0,0" />
+
+        <Label Text="{Binding Overview}"
+               FontSize="16"
+               TextColor="#FAF6FF"
+               LineBreakMode="WordWrap" />
+        <Label Text="Oyuncular"
+               FontSize="20"
+               FontAttributes="Bold"
+               TextColor="#FAF6FF"
+               Margin="0,8,0,0" />
+
+        <CollectionView ItemsSource="{Binding Cast}"
+                        HeightRequest="220"
+                        SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Horizontal"
+                                   ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <VerticalStackLayout WidthRequest="112" Spacing="4">
+                        <Image Source="{Binding ProfileImageUrl}"
+                               HeightRequest="138"
+                               Aspect="AspectFill"
+                               BackgroundColor="#211C28" />
+
+                        <Label Text="{Binding Name}"
+                                FontSize="14"
+                                FontAttributes="Bold"
+                                TextColor="#FAF6FF"
+                                MaxLines="2"
+                                LineBreakMode="TailTruncation" />
+
+                        <Label Text="{Binding CharacterName}"
+                               FontSize="13"
+                               TextColor="#C797FF"
+                               MaxLines="1"
+                               LineBreakMode="TailTruncation" />    
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
