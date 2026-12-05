@@ -1,5 +1,6 @@
 ﻿using Microsoft.ML;
 using Microsoft.ML.Trainers;
+using Microsoft.EntityFrameworkCore;
 
 namespace Movibe.Api
 {
@@ -76,6 +77,15 @@ namespace Movibe.Api
                 .Schema;
 
             _mlContext.Model.Save(model, schema, modelPath);
+        }
+
+        public async Task<List<Rating>> LoadTrainingDataAsync(
+        AppDbContext dbContext,
+        CancellationToken cancellationToken = default)
+        {
+            return await dbContext.Ratings
+                .AsNoTracking()
+                .ToListAsync(cancellationToken);
         }
     }
 }
