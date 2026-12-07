@@ -29,11 +29,30 @@
                TextColor="#FAF6FF"
                Margin="0,8,0,0" />
 
-        <Label Text="{Binding Overview}"
-               FontSize="16"
-               TextColor="#FAF6FF"
-               LineBreakMode="WordWrap" />
-        <Label Text="Oyuncular"
+            <Button x:Name="AddToWatchlistButton"
+        Text="Listeme ekle"
+        Clicked="OnAddToWatchlistClicked"
+        BackgroundColor="#C797FF"
+        TextColor="#100E14" />
+
+            <Button x:Name="RateMovieButton"
+        Text="Rate movie"
+        Clicked="OnRateMovieClicked"
+        BackgroundColor="#211C28"
+        TextColor="#C797FF" />
+
+            <Button x:Name="RemoveRatingButton"
+        Text="Remove rating"
+        IsVisible="False"
+        Clicked="OnRemoveRatingClicked"
+        BackgroundColor="#211C28"
+        TextColor="#C797FF" />
+
+            <Label Text="{Binding Overview}"
+       FontSize="16"
+       TextColor="#FAF6FF"
+       LineBreakMode="WordWrap" />
+            <Label Text="Oyuncular"
                FontSize="20"
                FontAttributes="Bold"
                TextColor="#FAF6FF"

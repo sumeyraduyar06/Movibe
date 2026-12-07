@@ -19,6 +19,19 @@ namespace Movibe.Mobile
     		builder.Logging.AddDebug();
 #endif
 
+            builder.Services.AddSingleton<ApiService>(_ =>
+            {
+                var httpClient = new HttpClient
+                {
+                    BaseAddress = new Uri("http://10.0.2.2:5103/")
+                };
+
+                return new ApiService(httpClient);
+            });
+
+            builder.Services.AddTransient<MovieDetailPage>();
+            builder.Services.AddTransient<MovieSearchPage>();
+            builder.Services.AddTransient<WatchlistsPage>();
             return builder.Build();
         }
     }
