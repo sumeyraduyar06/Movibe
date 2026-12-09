@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace Movibe.Api
 {
@@ -13,6 +13,8 @@ namespace Movibe.Api
         public DbSet<Rating> Ratings => Set<Rating>(); //puan kayıtlaına ulaşılan yer
         public DbSet<Watchlist> Watchlists => Set<Watchlist>();
         public DbSet<WatchlistItem> WatchlistItems => Set<WatchlistItem>();
+        public DbSet<User> Users => Set<User>();
+        public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
 
 
 
@@ -27,6 +29,22 @@ namespace Movibe.Api
                 .HasOne<Watchlist>()
                 .WithMany()
                 .HasForeignKey(item => item.WatchlistId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<User>()
+                .HasKey(user => user.UserId);
+
+            modelBuilder.Entity<User>()
+                .HasIndex(user => user.Email)
+                .IsUnique();
+
+            modelBuilder.Entity<UserPreference>()
+                .HasKey(preference => new { preference.UserId, preference.GenreId });
+
+            modelBuilder.Entity<UserPreference>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(preference => preference.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }
