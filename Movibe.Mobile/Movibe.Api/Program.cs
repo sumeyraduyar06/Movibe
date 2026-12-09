@@ -36,6 +36,7 @@ builder.Services.AddDbContext<Movibe.Api.AppDbContext>(options => options.UseNpg
 builder.Services.AddScoped<Movibe.Api.RatingService>();
 builder.Services.AddScoped<Movibe.Api.WatchlistService>();
 builder.Services.AddScoped<Movibe.Api.AuthService>();
+builder.Services.AddScoped<Movibe.Api.UserService>();
 
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("JWT anahtarı bulunamadı. Movibe.Api için kullanıcı gizli dizilerini kontrol et.");
