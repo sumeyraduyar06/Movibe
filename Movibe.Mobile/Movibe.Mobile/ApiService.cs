@@ -1,5 +1,6 @@
 ﻿using System.Net.Http.Json;
 using Movibe.Shared;
+using System.Net.Http.Headers;
 
 namespace Movibe.Mobile
 {
@@ -117,5 +118,50 @@ namespace Movibe.Mobile
             using var response = await _httpClient.DeleteAsync(url, cancellationToken);
             response.EnsureSuccessStatusCode();
         }
+
+        public async Task<List<MovieDto>> GetPopularMoviesAsync(
+    CancellationToken cancellationToken = default)
+        {
+            return await _httpClient.GetFromJsonAsync<List<MovieDto>>(
+                "api/movies/popular", cancellationToken) ?? [];
+        }
+
+        public async Task<List<RecommendationDto>> GetRecommendationsAsync(
+            int limit = 20,
+            CancellationToken cancellationToken = default)
+        {
+            return await _httpClient.GetFromJsonAsync<List<RecommendationDto>>(
+                $"api/recommendations/personalized?limit={limit}",
+                cancellationToken) ?? [];
+        }
+
+        public async Task<AuthResponseDto?> LoginAsync(
+        LoginDto login,
+        CancellationToken cancellationToken = default)
+        {
+            using var response = await _httpClient.PostAsJsonAsync(
+                "api/auth/login", login, cancellationToken);
+
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                return null;
+            }
+
+            response.EnsureSuccessStatusCode();
+
+            var session = await response.Content
+                .ReadFromJsonAsync<AuthResponseDto>(
+                    cancellationToken: cancellationToken);
+
+            if (session is not null)
+            {
+                _httpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue(
+                        "Bearer", session.AccessToken);
+            }
+
+            return session;
+        }
+
     }
 }

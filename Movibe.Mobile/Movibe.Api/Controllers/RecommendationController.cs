@@ -3,86 +3,81 @@ using Movibe.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.ML;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Movibe.Api.Controllers
 {
     //istek gelecek adresler
     [ApiController]
     [Route("api/recommendations")]
-
     public class RecommendationController : ControllerBase
     {
         //nesne oluşturduk
         private readonly TmdbService _tmdbService;
 
         //RecommendationController sınıfının constructorı
-        public RecommendationController(TmdbService tmdbService) //parametre olarak dışarıdan nesne giriyoruz
+        public RecommendationController(TmdbService tmdbService)
         {
-            _tmdbService = tmdbService; //ikisi de aynı değeri kullanıyor
+            _tmdbService = tmdbService;
         }
 
-        //baştaki adrese get isteği alınınca bu metot çağırılıyor
+        //Tür bazlı film önerileri
         [HttpGet]
-        //GetRecommendation başarılı olduğunda birden fazla movieDto nesnesi(film listesi) dönecek asenkron bir metot
         public async Task<ActionResult<List<MovieDto>>> GetRecommendations(
             [FromQuery] int genreId,
             CancellationToken cancellationToken)
         {
-            //hatalı bir genreID girilirse HTTP 400 döner ve metot return eder
             if (genreId <= 0)
             {
                 return BadRequest("Pozitif bir tür kimliği girin.");
             }
 
-            var movies = await _tmdbService.GetPopularMoviesAsync(cancellationToken);
+            var movies = await _tmdbService
+                .GetPopularMoviesAsync(cancellationToken);
+
             var recommendations = RecommendationService
                 .GetRecommendationsByGenre(movies, [genreId]);
-            //sonuç olumluysa Ok HTTP 200 gönderir
+
             return Ok(recommendations);
         }
 
+        //Kişiselleştirilmiş film önerileri
+        [Authorize]
         [HttpGet("personalized")]
         public async Task<ActionResult<List<RecommendationDto>>> GetPersonalized(
-    [FromServices] AppDbContext dbContext,
-    [FromServices] IWebHostEnvironment environment,
-    [FromQuery] Guid? userId,
-    [FromQuery] int[] genreIds,
-    CancellationToken cancellationToken,
-    [FromQuery] int limit = 20)
+            [FromServices] AppDbContext dbContext,
+            CancellationToken cancellationToken,
+            [FromQuery] int limit = 20)
         {
-            Guid currentUserId;
+            //Giriş yapan kullanıcının kimliğini JWT jetonundan al
+            var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                ?? User.FindFirst("sub")?.Value;
 
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                    ?? User.FindFirst("sub")?.Value;
-
-                if (!Guid.TryParse(claim, out currentUserId) ||
-                    currentUserId == Guid.Empty)
-                {
-                    return Unauthorized();
-                }
-            }
-            else if (environment.IsDevelopment() &&
-                     userId.HasValue && userId.Value != Guid.Empty)
-            {
-                currentUserId = userId.Value;
-            }
-            else
+            if (!Guid.TryParse(claim, out Guid currentUserId) ||
+                currentUserId == Guid.Empty)
             {
                 return Unauthorized();
             }
 
+            //Kullanıcının tür tercihlerini veritabanından al
+            var genreIds = await dbContext.Set<UserPreference>()
+                .AsNoTracking()
+                .Where(p => p.UserId == currentUserId)
+                .Select(p => p.GenreId)
+                .ToArrayAsync(cancellationToken);
+
             if (genreIds.Any(id => id <= 0) || limit <= 0 || limit > 100)
             {
-                return BadRequest("Gecersiz tur kimligi veya limit.");
+                return BadRequest("Geçersiz tür kimliği veya limit.");
             }
 
             var trainer = new MlModelTrainer();
 
+            //Model eğitimi için puanlama kayıtlarını al
             var ratings = await trainer.LoadTrainingDataAsync(
                 dbContext, cancellationToken);
 
+            //Kullanıcının daha önce izlediği filmleri al
             var watchedMovieIds = await (
                 from item in dbContext.WatchlistItems
                 join watchlist in dbContext.Watchlists
@@ -92,9 +87,11 @@ namespace Movibe.Api.Controllers
                 select item.TmdbId
             ).Distinct().ToListAsync(cancellationToken);
 
+            //Popüler filmleri TMDB'den al
             var movies = await _tmdbService
                 .GetPopularMoviesAsync(cancellationToken);
 
+            //Kullanıcının sevdiği türlerdeki filmleri adaylara ekle
             foreach (int genreId in genreIds.Distinct())
             {
                 movies.AddRange(await _tmdbService
@@ -103,6 +100,7 @@ namespace Movibe.Api.Controllers
 
             ITransformer? model = null;
 
+            //Yeterli puanlama geçmişi varsa modeli eğit
             if (ratings.Select(r => r.UserId).Distinct().Count() >= 2 &&
                 ratings.Select(r => r.TmdbId).Distinct().Count() >= 2 &&
                 ratings.Any(r => r.UserId == currentUserId))
@@ -110,6 +108,7 @@ namespace Movibe.Api.Controllers
                 model = trainer.TrainModel(ratings);
             }
 
+            //Makine öğrenmesi ve tür bazlı önerileri birleştir
             var recommendations = RecommendationService
                 .GetPersonalizedRecommendations(
                     movies,
