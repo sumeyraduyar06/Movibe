@@ -1,4 +1,7 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +35,27 @@ builder.Services.AddDbContext<Movibe.Api.AppDbContext>(options => options.UseNpg
 
 builder.Services.AddScoped<Movibe.Api.RatingService>();
 builder.Services.AddScoped<Movibe.Api.WatchlistService>();
+builder.Services.AddScoped<Movibe.Api.AuthService>();
+
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("JWT anahtarı bulunamadı. Movibe.Api için kullanıcı gizli dizilerini kontrol et.");
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "Movibe.Api";
+var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "Movibe.Mobile";
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        };
+    });
 
 
 
@@ -45,6 +69,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
