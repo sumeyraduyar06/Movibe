@@ -38,6 +38,10 @@ namespace Movibe.Api
                 .HasIndex(user => user.Email)
                 .IsUnique();
 
+            modelBuilder.Entity<User>()
+                .HasIndex(user => user.Username)
+                .IsUnique();
+
             modelBuilder.Entity<UserPreference>()
                 .HasKey(preference => new { preference.UserId, preference.GenreId });
 

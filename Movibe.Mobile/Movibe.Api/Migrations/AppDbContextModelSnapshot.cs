@@ -35,7 +35,7 @@ namespace Movibe.Api.Migrations
 
                     b.HasKey("UserId", "TmdbId");
 
-                    b.ToTable("Ratings", (string)null);
+                    b.ToTable("Ratings");
                 });
 
             modelBuilder.Entity("Movibe.Api.User", b =>
@@ -77,7 +77,10 @@ namespace Movibe.Api.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("Movibe.Api.UserPreference", b =>
@@ -90,7 +93,7 @@ namespace Movibe.Api.Migrations
 
                     b.HasKey("UserId", "GenreId");
 
-                    b.ToTable("UserPreferences", (string)null);
+                    b.ToTable("UserPreferences");
                 });
 
             modelBuilder.Entity("Movibe.Api.Watchlist", b =>
@@ -108,7 +111,7 @@ namespace Movibe.Api.Migrations
 
                     b.HasKey("WatchlistId");
 
-                    b.ToTable("Watchlists", (string)null);
+                    b.ToTable("Watchlists");
                 });
 
             modelBuilder.Entity("Movibe.Api.WatchlistItem", b =>
@@ -124,7 +127,7 @@ namespace Movibe.Api.Migrations
 
                     b.HasKey("WatchlistId", "TmdbId");
 
-                    b.ToTable("WatchlistItems", (string)null);
+                    b.ToTable("WatchlistItems");
                 });
 
             modelBuilder.Entity("Movibe.Api.UserPreference", b =>

@@ -73,6 +73,7 @@ namespace Movibe.Api
             }
 
             var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
+            var normalizedUsername = dto.Username.Trim().ToLowerInvariant();
 
             var emailExists = await _dbContext.Users
                 .AnyAsync(u => u.Email == normalizedEmail);
@@ -82,12 +83,20 @@ namespace Movibe.Api
                 throw new InvalidOperationException("Bu e-posta adresi zaten kayıtlı.");
             }
 
+            var usernameExists = await _dbContext.Users
+                .AnyAsync(u => u.Username == normalizedUsername);
+
+            if (usernameExists)
+            {
+                throw new InvalidOperationException("Bu kullanıcı adı zaten kullanılıyor.");
+            }
+
             var now = DateTimeOffset.UtcNow;
 
             var user = new User
             {
                 UserId = Guid.NewGuid(),
-                Username = dto.Username.Trim(),
+                Username = normalizedUsername,
                 FullName = dto.FullName.Trim(),
                 Email = normalizedEmail,
                 Age = dto.Age,
