@@ -6,7 +6,10 @@
              x:DataType="local:GenrePreferencesViewModel"
              x:Name="PreferencesRoot"
              Title="Avatar ve Tür Seçimi"
-             BackgroundColor="#121212">
+             Shell.BackgroundColor="#0E0914"
+             Shell.TitleColor="#FFFFFF"
+             Shell.ForegroundColor="#B78CFF"
+             BackgroundColor="#0E0914">
 
     <ScrollView>
         <VerticalStackLayout Padding="20,24" Spacing="20">
@@ -19,7 +22,7 @@
             <Label Text="1. Hazır Avatarını Seç"
                    FontSize="16"
                    FontAttributes="Bold"
-                   TextColor="#CCCCCC" />
+                   TextColor="#B78CFF" />
 
             <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
                 <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Avatars}" Spacing="12">
@@ -40,7 +43,7 @@
                                     <Border StrokeShape="Ellipse"
                                             WidthRequest="56"
                                             HeightRequest="56"
-                                            BackgroundColor="#2A2A2A"
+                                            BackgroundColor="#2A2038"
                                             StrokeThickness="0"
                                             HorizontalOptions="Center">
                                         <Image Source="{Binding FileName}"
@@ -62,11 +65,11 @@
             <Label Text="2. Sevdiğin Film Türlerini Seç"
                    FontSize="16"
                    FontAttributes="Bold"
-                   TextColor="#CCCCCC" />
+                   TextColor="#B78CFF" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}"
                                IsVisible="{Binding IsBusy}"
-                               Color="#E50914"
+                               Color="#B78CFF"
                                HorizontalOptions="Center" />
 
             <FlexLayout BindableLayout.ItemsSource="{Binding Genres}"
@@ -103,11 +106,11 @@
             <Button Text="Kaydet ve Devam Et"
                     Command="{Binding SavePreferencesCommand}"
                     IsEnabled="{Binding IsNotBusy}"
-                    BackgroundColor="#E50914"
+                    BackgroundColor="#7C4DFF"
                     TextColor="White"
                     FontAttributes="Bold"
                     HeightRequest="48"
-                    CornerRadius="8"
+                    CornerRadius="12"
                     Margin="0,8,0,16" />
         </VerticalStackLayout>
     </ScrollView>

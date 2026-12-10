@@ -5,14 +5,30 @@
              x:Class="Movibe.Mobile.RegisterPage"
              x:DataType="local:RegisterViewModel"
              Title="Kayıt Ol"
-             BackgroundColor="#121212">
+             Shell.BackgroundColor="#0E0914"
+             Shell.TitleColor="#FFFFFF"
+             Shell.ForegroundColor="#B78CFF"
+             BackgroundColor="#0E0914">
 
     <ScrollView>
-        <VerticalStackLayout Padding="24,32" Spacing="16" VerticalOptions="Center">
+        <VerticalStackLayout Padding="24,28" Spacing="14" VerticalOptions="Center">
+            <Border StrokeShape="RoundRectangle 18"
+                    WidthRequest="68"
+                    HeightRequest="68"
+                    BackgroundColor="#1C1626"
+                    Stroke="#B78CFF"
+                    StrokeThickness="1.5"
+                    HorizontalOptions="Center">
+                <Image Source="movibe_logo.png"
+                       Aspect="AspectFit"
+                       WidthRequest="58"
+                       HeightRequest="58" />
+            </Border>
+
             <Label Text="Movibe"
-                   FontSize="34"
+                   FontSize="30"
                    FontAttributes="Bold"
-                   TextColor="#E50914"
+                   TextColor="#B78CFF"
                    HorizontalOptions="Center" />
 
             <Label Text="Yeni Hesap Oluştur"
@@ -22,43 +38,54 @@
                    HorizontalOptions="Center"
                    Margin="0,0,0,8" />
 
-            <Label Text="Kullanıcı Adı" TextColor="#CCCCCC" FontSize="13" />
+            <Label Text="Kullanıcı Adı" TextColor="#A79CB8" FontSize="13" />
             <Entry Placeholder="ornek_kullanici"
                    Text="{Binding Username}"
                    TextColor="White"
-                   PlaceholderColor="#777777"
-                   BackgroundColor="#1E1E1E" />
+                   PlaceholderColor="#6E6380"
+                   BackgroundColor="#1C1626" />
 
-            <Label Text="Ad Soyad" TextColor="#CCCCCC" FontSize="13" />
+            <Label Text="Ad Soyad" TextColor="#A79CB8" FontSize="13" />
             <Entry Placeholder="Adınız ve Soyadınız"
                    Text="{Binding FullName}"
                    TextColor="White"
-                   PlaceholderColor="#777777"
-                   BackgroundColor="#1E1E1E" />
+                   PlaceholderColor="#6E6380"
+                   BackgroundColor="#1C1626" />
 
-            <Label Text="Yaş" TextColor="#CCCCCC" FontSize="13" />
+            <Label Text="Yaş" TextColor="#A79CB8" FontSize="13" />
             <Entry Placeholder="22"
                    Keyboard="Numeric"
                    Text="{Binding AgeText}"
                    TextColor="White"
-                   PlaceholderColor="#777777"
-                   BackgroundColor="#1E1E1E" />
+                   PlaceholderColor="#6E6380"
+                   BackgroundColor="#1C1626" />
 
-            <Label Text="E-posta" TextColor="#CCCCCC" FontSize="13" />
+            <Label Text="E-posta" TextColor="#A79CB8" FontSize="13" />
             <Entry Placeholder="ornek@mail.com"
                    Keyboard="Email"
                    Text="{Binding Email}"
                    TextColor="White"
-                   PlaceholderColor="#777777"
-                   BackgroundColor="#1E1E1E" />
+                   PlaceholderColor="#6E6380"
+                   BackgroundColor="#1C1626" />
 
-            <Label Text="Şifre" TextColor="#CCCCCC" FontSize="13" />
-            <Entry Placeholder="Şifrenizi girin"
-                   IsPassword="True"
-                   Text="{Binding Password}"
-                   TextColor="White"
-                   PlaceholderColor="#777777"
-                   BackgroundColor="#1E1E1E" />
+            <Label Text="Şifre" TextColor="#A79CB8" FontSize="13" />
+            <Grid ColumnDefinitions="*,Auto" BackgroundColor="#1C1626" Padding="4,0">
+                <Entry Grid.Column="0"
+                       Placeholder="Şifrenizi girin"
+                       IsPassword="{Binding IsPasswordHidden}"
+                       Text="{Binding Password}"
+                       TextColor="White"
+                       PlaceholderColor="#6E6380"
+                       BackgroundColor="Transparent" />
+                <Button Grid.Column="1"
+                        Text="{Binding PasswordToggleText}"
+                        Command="{Binding TogglePasswordVisibilityCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="#B78CFF"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        Padding="10,0" />
+            </Grid>
 
             <Label Text="{Binding ErrorMessage}"
                    IsVisible="{Binding HasError}"
@@ -68,24 +95,24 @@
 
             <ActivityIndicator IsRunning="{Binding IsBusy}"
                                IsVisible="{Binding IsBusy}"
-                               Color="#E50914"
+                               Color="#B78CFF"
                                HorizontalOptions="Center" />
 
             <Button Text="Kayıt Ol"
                     Command="{Binding RegisterCommand}"
                     IsEnabled="{Binding IsNotBusy}"
-                    BackgroundColor="#E50914"
+                    BackgroundColor="#7C4DFF"
                     TextColor="White"
                     FontAttributes="Bold"
                     HeightRequest="48"
-                    CornerRadius="8"
+                    CornerRadius="12"
                     Margin="0,8,0,0" />
 
             <Button Text="Zaten hesabın var mı? Giriş Yap"
                     Command="{Binding GoToLoginCommand}"
                     IsEnabled="{Binding IsNotBusy}"
                     BackgroundColor="Transparent"
-                    TextColor="#CCCCCC"
+                    TextColor="#B78CFF"
                     FontSize="14" />
         </VerticalStackLayout>
     </ScrollView>

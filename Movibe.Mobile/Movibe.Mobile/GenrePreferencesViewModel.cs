@@ -28,8 +28,8 @@ namespace Movibe.Mobile
             }
         }
 
-        public Color BorderColor => IsSelected ? Color.FromArgb("#E50914") : Color.FromArgb("#333333");
-        public Color CardBackgroundColor => IsSelected ? Color.FromArgb("#2B1618") : Color.FromArgb("#1E1E1E");
+        public Color BorderColor => IsSelected ? Color.FromArgb("#B78CFF") : Color.FromArgb("#2E243D");
+        public Color CardBackgroundColor => IsSelected ? Color.FromArgb("#2A1C42") : Color.FromArgb("#1C1626");
     }
 
     public class SelectableGenreItem : INotifyPropertyChanged
@@ -54,8 +54,8 @@ namespace Movibe.Mobile
             }
         }
 
-        public Color ChipBackgroundColor => IsSelected ? Color.FromArgb("#E50914") : Color.FromArgb("#1E1E1E");
-        public Color ChipBorderColor => IsSelected ? Color.FromArgb("#E50914") : Color.FromArgb("#444444");
+        public Color ChipBackgroundColor => IsSelected ? Color.FromArgb("#7C4DFF") : Color.FromArgb("#1C1626");
+        public Color ChipBorderColor => IsSelected ? Color.FromArgb("#B78CFF") : Color.FromArgb("#3A2E4F");
     }
 
     public class GenrePreferencesViewModel : INotifyPropertyChanged

@@ -11,12 +11,15 @@ namespace Movibe.Mobile
         private readonly ApiService _apiService;
 
         private string _username = string.Empty;
+        private string _rawUsername = string.Empty;
         private string _email = string.Empty;
         private string _fullName = string.Empty;
         private string _ageText = string.Empty;
         private string? _selectedAvatar;
         private string _statusMessage = string.Empty;
         private string _errorMessage = string.Empty;
+        private bool _isEditingProfile;
+        private bool _isEditingGenres;
         private bool _isBusy;
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -35,9 +38,12 @@ namespace Movibe.Mobile
             };
 
             Genres = new ObservableCollection<SelectableGenreItem>();
+            SelectedGenres = new ObservableCollection<SelectableGenreItem>();
 
             SelectAvatarCommand = new Command<string>(SelectAvatar);
             ToggleGenreCommand = new Command<int>(ToggleGenre);
+            ToggleEditProfileCommand = new Command(() => IsEditingProfile = !IsEditingProfile);
+            ToggleEditGenresCommand = new Command(() => IsEditingGenres = !IsEditingGenres);
             SaveProfileCommand = new Command(async () => await SaveProfileAsync(), () => !IsBusy);
             SavePreferencesCommand = new Command(async () => await SavePreferencesAsync(), () => !IsBusy);
             LogoutCommand = new Command(async () => await LogoutAsync(), () => !IsBusy);
@@ -45,11 +51,18 @@ namespace Movibe.Mobile
 
         public ObservableCollection<AvatarOption> Avatars { get; }
         public ObservableCollection<SelectableGenreItem> Genres { get; }
+        public ObservableCollection<SelectableGenreItem> SelectedGenres { get; }
 
         public string Username
         {
             get => _username;
             set => SetProperty(ref _username, value);
+        }
+
+        public string RawUsername
+        {
+            get => _rawUsername;
+            set => SetProperty(ref _rawUsername, value);
         }
 
         public string Email
@@ -67,14 +80,57 @@ namespace Movibe.Mobile
         public string AgeText
         {
             get => _ageText;
-            set => SetProperty(ref _ageText, value);
+            set
+            {
+                if (SetProperty(ref _ageText, value))
+                {
+                    OnPropertyChanged(nameof(ProfileSubtitle));
+                }
+            }
         }
+
+        public string ProfileSubtitle => string.IsNullOrWhiteSpace(AgeText)
+            ? Username
+            : $"{Username}  ·  {AgeText} yaş";
 
         public string? SelectedAvatar
         {
             get => _selectedAvatar;
             set => SetProperty(ref _selectedAvatar, value);
         }
+
+        public bool IsEditingProfile
+        {
+            get => _isEditingProfile;
+            set
+            {
+                if (SetProperty(ref _isEditingProfile, value))
+                {
+                    OnPropertyChanged(nameof(EditProfileButtonText));
+                }
+            }
+        }
+
+        public string EditProfileButtonText => IsEditingProfile ? "Kapat" : "Düzenle";
+
+        public bool IsEditingGenres
+        {
+            get => _isEditingGenres;
+            set
+            {
+                if (SetProperty(ref _isEditingGenres, value))
+                {
+                    OnPropertyChanged(nameof(EditGenresButtonText));
+                    OnPropertyChanged(nameof(IsNotEditingGenres));
+                }
+            }
+        }
+
+        public bool IsNotEditingGenres => !IsEditingGenres;
+
+        public string EditGenresButtonText => IsEditingGenres ? "Kapat" : "Düzenle";
+
+        public bool HasNoSelectedGenres => SelectedGenres.Count == 0;
 
         public string StatusMessage
         {
@@ -123,6 +179,8 @@ namespace Movibe.Mobile
 
         public ICommand SelectAvatarCommand { get; }
         public ICommand ToggleGenreCommand { get; }
+        public ICommand ToggleEditProfileCommand { get; }
+        public ICommand ToggleEditGenresCommand { get; }
         public ICommand SaveProfileCommand { get; }
         public ICommand SavePreferencesCommand { get; }
         public ICommand LogoutCommand { get; }
@@ -144,10 +202,12 @@ namespace Movibe.Mobile
                 var profile = await _apiService.GetMyProfileAsync();
                 if (profile is not null)
                 {
+                    RawUsername = profile.Username;
                     Username = "@" + profile.Username;
                     Email = profile.Email;
                     FullName = profile.FullName;
                     AgeText = profile.Age.ToString();
+                    OnPropertyChanged(nameof(ProfileSubtitle));
 
                     if (!string.IsNullOrWhiteSpace(profile.ProfilePhotoUrl))
                     {
@@ -170,6 +230,8 @@ namespace Movibe.Mobile
                         IsSelected = savedSet.Contains(genre.GenreId)
                     });
                 }
+
+                RefreshSelectedGenres();
             }
             catch (Exception ex)
             {
@@ -238,7 +300,8 @@ namespace Movibe.Mobile
                     ProfilePhotoUrl = SelectedAvatar
                 });
 
-                StatusMessage = "Profil bilgilerin ve avatarın güncellendi.";
+                IsEditingProfile = false;
+                StatusMessage = "Profil bilgilerin güncellendi.";
             }
             catch (Exception ex)
             {
@@ -274,7 +337,9 @@ namespace Movibe.Mobile
                     GenreIds = selectedGenreIds
                 });
 
-                StatusMessage = "Film türü tercihlerin güncellendi.";
+                RefreshSelectedGenres();
+                IsEditingGenres = false;
+                StatusMessage = "Tür tercihlerin güncellendi.";
             }
             catch (Exception ex)
             {
@@ -294,6 +359,17 @@ namespace Movibe.Mobile
             {
                 await Shell.Current.GoToAsync("//LoginPage");
             }
+        }
+
+        private void RefreshSelectedGenres()
+        {
+            SelectedGenres.Clear();
+            foreach (var genre in Genres.Where(g => g.IsSelected))
+            {
+                SelectedGenres.Add(genre);
+            }
+
+            OnPropertyChanged(nameof(HasNoSelectedGenres));
         }
 
         private bool SetProperty<T>(ref T backingStore, T value, [CallerMemberName] string propertyName = "")

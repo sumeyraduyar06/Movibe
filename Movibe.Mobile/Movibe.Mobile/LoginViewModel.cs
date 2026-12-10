@@ -12,6 +12,7 @@ namespace Movibe.Mobile
         private string _email = string.Empty;
         private string _password = string.Empty;
         private string _errorMessage = string.Empty;
+        private bool _isPasswordHidden = true;
         private bool _isBusy;
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -21,6 +22,7 @@ namespace Movibe.Mobile
             _apiService = apiService;
             LoginCommand = new Command(async () => await LoginAsync(), () => !IsBusy);
             GoToRegisterCommand = new Command(async () => await GoToRegisterAsync(), () => !IsBusy);
+            TogglePasswordVisibilityCommand = new Command(() => IsPasswordHidden = !IsPasswordHidden);
         }
 
         public string Email
@@ -49,6 +51,20 @@ namespace Movibe.Mobile
 
         public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
 
+        public bool IsPasswordHidden
+        {
+            get => _isPasswordHidden;
+            set
+            {
+                if (SetProperty(ref _isPasswordHidden, value))
+                {
+                    OnPropertyChanged(nameof(PasswordToggleText));
+                }
+            }
+        }
+
+        public string PasswordToggleText => IsPasswordHidden ? "Göster" : "Gizle";
+
         public bool IsBusy
         {
             get => _isBusy;
@@ -67,6 +83,7 @@ namespace Movibe.Mobile
 
         public ICommand LoginCommand { get; }
         public ICommand GoToRegisterCommand { get; }
+        public ICommand TogglePasswordVisibilityCommand { get; }
 
         public async Task LoginAsync()
         {
