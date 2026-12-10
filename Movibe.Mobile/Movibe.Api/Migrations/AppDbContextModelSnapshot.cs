@@ -38,6 +38,64 @@ namespace Movibe.Api.Migrations
                     b.ToTable("Ratings");
                 });
 
+            modelBuilder.Entity("Movibe.Api.User", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Age")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProfilePhotoUrl")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Movibe.Api.UserPreference", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("GenreId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "GenreId");
+
+                    b.ToTable("UserPreferences");
+                });
+
             modelBuilder.Entity("Movibe.Api.Watchlist", b =>
                 {
                     b.Property<Guid>("WatchlistId")
@@ -70,6 +128,15 @@ namespace Movibe.Api.Migrations
                     b.HasKey("WatchlistId", "TmdbId");
 
                     b.ToTable("WatchlistItems");
+                });
+
+            modelBuilder.Entity("Movibe.Api.UserPreference", b =>
+                {
+                    b.HasOne("Movibe.Api.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Movibe.Api.WatchlistItem", b =>
