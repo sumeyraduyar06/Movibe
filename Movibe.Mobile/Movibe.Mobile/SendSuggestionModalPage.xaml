@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Movibe.Mobile"
+             x:Class="Movibe.Mobile.SendSuggestionModalPage"
+             Title="Film Tavsiye Et"
+             BackgroundColor="#100E14">
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          Padding="24"
+          RowSpacing="16">
+
+        <!-- Üst Bilgi ve Kapatma -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                <Label x:Name="MovieTitleLabel"
+                       Text="Film Tavsiye Et"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="#FAF6FF"
+                       MaxLines="2"
+                       LineBreakMode="TailTruncation" />
+                <Label Text="Tavsiye göndermek istediğiniz arkadaşınızı seçin."
+                       FontSize="13"
+                       TextColor="#AAA3B5" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="1"
+                    Text="Vazgeç"
+                    FontSize="13"
+                    Padding="12,8"
+                    CornerRadius="10"
+                    BackgroundColor="#211C28"
+                    TextColor="#C797FF"
+                    VerticalOptions="Start"
+                    Clicked="OnCancelClicked" />
+        </Grid>
+
+        <!-- Orta İçerik: Arkadaş Seçimi + İsteğe Bağlı Not -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16">
+
+                <ActivityIndicator x:Name="LoadingIndicator"
+                                   IsRunning="False"
+                                   IsVisible="False"
+                                   Color="#C797FF"
+                                   HorizontalOptions="Center" />
+
+                <!-- Arkadaş Listesi -->
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Arkadaşlarım"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#C797FF" />
+
+                    <Label x:Name="EmptyFriendsLabel"
+                           Text="Tavsiye gönderebileceğiniz arkadaşınız bulunmuyor."
+                           IsVisible="False"
+                           FontSize="14"
+                           TextColor="#AAA3B5" />
+
+                    <VerticalStackLayout x:Name="FriendsSelectionList"
+                                         Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="local:SelectableFriendRow">
+                                <Border BackgroundColor="#211C28"
+                                        Stroke="{Binding CardBorderColor}"
+                                        StrokeThickness="{Binding CardBorderThickness}"
+                                        StrokeShape="RoundRectangle 14"
+                                        Padding="14">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer CommandParameter="{Binding .}"
+                                                              Tapped="OnFriendTapped" />
+                                    </Border.GestureRecognizers>
+
+                                    <Grid ColumnDefinitions="Auto,*,Auto"
+                                          ColumnSpacing="12"
+                                          VerticalOptions="Center">
+
+                                        <Border Grid.Column="0"
+                                                WidthRequest="44"
+                                                HeightRequest="44"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 22"
+                                                BackgroundColor="{Binding AvatarBackgroundColor}"
+                                                VerticalOptions="Center">
+                                            <Grid>
+                                                <Label Text="{Binding Initials}"
+                                                       IsVisible="{Binding ShowInitials}"
+                                                       TextColor="#FAF6FF"
+                                                       FontSize="16"
+                                                       FontAttributes="Bold"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center" />
+                                                <Image Source="{Binding AvatarSource}"
+                                                       IsVisible="{Binding HasAvatarImage}"
+                                                       Aspect="AspectFill"
+                                                       WidthRequest="44"
+                                                       HeightRequest="44" />
+                                            </Grid>
+                                        </Border>
+
+                                        <VerticalStackLayout Grid.Column="1"
+                                                             Spacing="2"
+                                                             VerticalOptions="Center">
+                                            <Label Text="{Binding FullName}"
+                                                   FontSize="15"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#FAF6FF"
+                                                   LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding UsernameDisplay}"
+                                                   FontSize="13"
+                                                   TextColor="#C797FF"
+                                                   LineBreakMode="TailTruncation" />
+                                        </VerticalStackLayout>
+
+                                        <Border Grid.Column="2"
+                                                IsVisible="{Binding IsSelected}"
+                                                BackgroundColor="#C797FF"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 8"
+                                                Padding="10,4"
+                                                VerticalOptions="Center">
+                                            <Label Text="Seçildi"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#100E14" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <!-- İsteğe Bağlı Tavsiye Notu -->
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                        <Label Grid.Column="0"
+                               Text="Tavsiye Notu (İsteğe Bağlı)"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#C797FF" />
+
+                        <Label x:Name="CharCountLabel"
+                               Grid.Column="1"
+                               Text="0 / 250"
+                               FontSize="12"
+                               TextColor="#AAA3B5"
+                               VerticalOptions="Center" />
+                    </Grid>
+
+                    <Border BackgroundColor="#211C28"
+                            Stroke="#2E2738"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="10">
+                        <Editor x:Name="NoteEditor"
+                                Placeholder="İsteğe bağlı kısa bir not ekleyin..."
+                                PlaceholderColor="#AAA3B5"
+                                TextColor="#FAF6FF"
+                                BackgroundColor="Transparent"
+                                MaxLength="250"
+                                HeightRequest="96"
+                                TextChanged="OnNoteTextChanged" />
+                    </Border>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Alt Gönder Butonu -->
+        <Button x:Name="SendButton"
+                Grid.Row="2"
+                Text="Tavsiye Gönder"
+                FontSize="15"
+                FontAttributes="Bold"
+                Padding="16,12"
+                CornerRadius="12"
+                BackgroundColor="#C797FF"
+                TextColor="#100E14"
+                IsEnabled="False"
+                Clicked="OnSendClicked" />
+    </Grid>
+</ContentPage>
