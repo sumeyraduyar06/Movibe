@@ -44,6 +44,7 @@ namespace Movibe.Mobile
                 }
 
                 BindingContext = movie;
+                await LoadMyRatingAsync(movie.TmdbId);
             }
             catch (HttpRequestException ex)
             {
@@ -56,6 +57,48 @@ namespace Movibe.Mobile
             finally
             {
                 _isLoading = false;
+            }
+        }
+
+        private async Task LoadMyRatingAsync(int tmdbId)
+        {
+            RateMovieButton.IsEnabled = false;
+            RateMovieButton.Text = "Rate movie";
+            RemoveRatingButton.IsVisible = false;
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(await _apiService.GetTokenAsync()))
+                    return;
+
+                var ratings = await _apiService.GetMyRatingsAsync();
+                var rating = ratings.FirstOrDefault(item => item.TmdbId == tmdbId);
+
+                if (rating is not null)
+                {
+                    RateMovieButton.Text = $"Your rating: {rating.Score}/5";
+                    RemoveRatingButton.IsVisible = true;
+                }
+            }
+            catch (HttpRequestException ex)
+                when (ex.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                await DisplayAlertAsync("Sign in required",
+                    "Sign in again to see your rating.", "OK");
+            }
+            catch (HttpRequestException)
+            {
+                await DisplayAlertAsync("Couldn't load your rating",
+                    "Reopen this movie to try again.", "OK");
+            }
+            catch (TaskCanceledException)
+            {
+                await DisplayAlertAsync("Request timed out",
+                    "Reopen this movie to try again.", "OK");
+            }
+            finally
+            {
+                RateMovieButton.IsEnabled = true;
             }
         }
 
