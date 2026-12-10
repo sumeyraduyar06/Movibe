@@ -1,5 +1,4 @@
 using Movibe.Shared;
-using Org.Apache.Http.Client;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -290,6 +289,55 @@ namespace Movibe.Mobile
             using var response = await SendAuthorizedAsync(HttpMethod.Delete, url, cancellationToken: cancellationToken);
             response.EnsureSuccessStatusCode();
         }
+
+        public async Task<List<MovieDto>> GetPopularMoviesAsync(
+    CancellationToken cancellationToken = default)
+        {
+            return await _httpClient.GetFromJsonAsync<List<MovieDto>>(
+                "api/movies/popular", cancellationToken) ?? [];
+        }
+
+        public async Task<List<RecommendationDto>> GetRecommendationsAsync(
+    int limit = 20,
+    CancellationToken cancellationToken = default)
+        {
+            var url = $"api/recommendations/personalized?limit={limit}";
+
+            using var response = await SendAuthorizedAsync(
+                HttpMethod.Get, url, cancellationToken: cancellationToken);
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<List<RecommendationDto>>(
+                cancellationToken: cancellationToken) ?? [];
+        }
+
+        public async Task<AuthResponseDto?> LoginAsync(
+        LoginDto login,
+        CancellationToken cancellationToken)
+        {
+            using var response = await _httpClient.PostAsJsonAsync(
+                "api/auth/login", login, cancellationToken);
+
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                return null;
+            }
+
+            response.EnsureSuccessStatusCode();
+
+            var session = await response.Content
+                .ReadFromJsonAsync<AuthResponseDto>(
+                    cancellationToken: cancellationToken);
+
+            if (session is not null)
+            {
+                await SaveTokenAsync(session.AccessToken);
+            }
+
+            return session;
+        }
+
     }
 }
 

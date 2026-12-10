@@ -4,7 +4,10 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:Movibe.Mobile"
-    Title="Movibe.Mobile">
+    Title="Movibe"
+    Shell.TabBarBackgroundColor="#100E14"
+    Shell.TabBarTitleColor="#C797FF"
+    Shell.TabBarUnselectedColor="#AAA3B5">
 
     <ShellContent
         Title="Sign in"
@@ -16,13 +19,22 @@
     <TabBar>
         <ShellContent
             Title="Home"
-            ContentTemplate="{DataTemplate local:MovieSearchPage}"
+            ContentTemplate="{DataTemplate local:MainPage}"
             Route="MainPage" />
+
+        <ShellContent
+            Title="For You"
+            ContentTemplate="{DataTemplate local:RecommendationsPage}"
+            Route="RecommendationsPage" />
+
+        <ShellContent
+            Title="Search"
+            ContentTemplate="{DataTemplate local:MovieSearchPage}"
+            Route="MovieSearchPage" />
 
         <ShellContent
             Title="Profile"
             ContentTemplate="{DataTemplate local:ProfilePage}"
             Route="ProfilePage" />
     </TabBar>
-
 </Shell>

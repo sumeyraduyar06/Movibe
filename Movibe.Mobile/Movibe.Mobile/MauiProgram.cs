@@ -40,6 +40,8 @@ namespace Movibe.Mobile
             });
 
             builder.Services.AddTransient<MovieDetailPage>();
+            builder.Services.AddTransient<MainPage>();
+            builder.Services.AddTransient<RecommendationsPage>();
             builder.Services.AddTransient<MovieSearchPage>();
             builder.Services.AddTransient<WatchlistsPage>();
             return builder.Build();
