@@ -33,6 +33,11 @@
             Route="MovieSearchPage" />
 
         <ShellContent
+            Title="Sosyal"
+            ContentTemplate="{DataTemplate local:FriendsPage}"
+            Route="FriendsPage" />
+
+        <ShellContent
             Title="Profile"
             ContentTemplate="{DataTemplate local:ProfilePage}"
             Route="ProfilePage" />

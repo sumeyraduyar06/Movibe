@@ -125,10 +125,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "Yükleme Hatası",
-                        result.ErrorMessage ?? "Film tavsiyeleri yüklenemedi.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "Yükleme Hatası", "Film tavsiyeleri yüklenemedi.");
                     return;
                 }
 
@@ -220,10 +217,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "İşlem Başarısız",
-                        result.ErrorMessage ?? "Film tavsiyesi silinemedi.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "İşlem Başarısız", "Film tavsiyesi silinemedi.");
                     return;
                 }
 
@@ -239,6 +233,29 @@ namespace Movibe.Mobile
         {
             LoadingIndicator.IsVisible = isLoading;
             LoadingIndicator.IsRunning = isLoading;
+        }
+
+        private async Task HandleApiFailureAsync(SocialApiResult result, string fallbackTitle, string fallbackMessage)
+        {
+            await DisplayAlertAsync(
+                result.IsUnauthorized ? "Oturum Gerekli" : fallbackTitle,
+                result.ErrorMessage ?? fallbackMessage,
+                "Tamam");
+
+            if (result.IsUnauthorized)
+            {
+                try
+                {
+                    if (Shell.Current is not null)
+                    {
+                        await Shell.Current.GoToAsync("//LoginPage");
+                    }
+                }
+                catch (Exception)
+                {
+                    // LoginPage rotası erişilemezse sayfa mevcut durumunda kalır
+                }
+            }
         }
     }
 }

@@ -74,10 +74,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "Yükleme Hatası",
-                        result.ErrorMessage ?? "Gelen istekler yüklenemedi.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "Yükleme Hatası", "Gelen istekler yüklenemedi.");
                     return;
                 }
 
@@ -123,10 +120,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "İşlem Başarısız",
-                        result.ErrorMessage ?? "İstek kabul edilemedi.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "İşlem Başarısız", "İstek kabul edilemedi.");
                     return;
                 }
 
@@ -154,10 +148,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "İşlem Başarısız",
-                        result.ErrorMessage ?? "İstek reddedilemedi.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "İşlem Başarısız", "İstek reddedilemedi.");
                     return;
                 }
 
@@ -174,6 +165,29 @@ namespace Movibe.Mobile
         {
             LoadingIndicator.IsVisible = isLoading;
             LoadingIndicator.IsRunning = isLoading;
+        }
+
+        private async Task HandleApiFailureAsync(SocialApiResult result, string fallbackTitle, string fallbackMessage)
+        {
+            await DisplayAlertAsync(
+                result.IsUnauthorized ? "Oturum Gerekli" : fallbackTitle,
+                result.ErrorMessage ?? fallbackMessage,
+                "Tamam");
+
+            if (result.IsUnauthorized)
+            {
+                try
+                {
+                    if (Shell.Current is not null)
+                    {
+                        await Shell.Current.GoToAsync("//LoginPage");
+                    }
+                }
+                catch (Exception)
+                {
+                    // LoginPage rotası erişilemezse sayfa mevcut durumunda kalır
+                }
+            }
         }
     }
 }

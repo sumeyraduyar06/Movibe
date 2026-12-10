@@ -280,5 +280,13 @@ namespace Movibe.Mobile
                 RemoveRatingButton.IsEnabled = true;
             }
         }
+
+        private async void OnSuggestMovieClicked(object? sender, EventArgs e)
+        {
+            if (BindingContext is not MovieDetailDto movie || movie.TmdbId <= 0)
+                return;
+
+            await Navigation.PushModalAsync(new SendSuggestionModalPage(movie.TmdbId, movie.Title));
+        }
     }
 }

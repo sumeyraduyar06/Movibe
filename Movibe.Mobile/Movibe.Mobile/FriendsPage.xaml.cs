@@ -109,10 +109,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "Yükleme Hatası",
-                        result.ErrorMessage ?? "Arkadaş listesi yüklenemedi.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "Yükleme Hatası", "Arkadaş listesi yüklenemedi.");
                     return;
                 }
 
@@ -193,10 +190,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "Arama Hatası",
-                        result.ErrorMessage ?? "Kullanıcı araması tamamlanamadı.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "Arama Hatası", "Kullanıcı araması tamamlanamadı.");
                     return;
                 }
 
@@ -248,10 +242,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "İşlem Başarısız",
-                        result.ErrorMessage ?? "Arkadaşlık isteği gönderilemedi.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "İşlem Başarısız", "Arkadaşlık isteği gönderilemedi.");
                     return;
                 }
 
@@ -315,10 +306,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "İşlem Başarısız",
-                        result.ErrorMessage ?? "Arkadaşlıktan çıkarılamadı.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "İşlem Başarısız", "Arkadaşlıktan çıkarılamadı.");
                     return;
                 }
 
@@ -362,10 +350,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "İşlem Başarısız",
-                        result.ErrorMessage ?? "Kullanıcı engellenemedi.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "İşlem Başarısız", "Kullanıcı engellenemedi.");
                     return;
                 }
 
@@ -424,6 +409,29 @@ namespace Movibe.Mobile
         {
             LoadingIndicator.IsVisible = isLoading;
             LoadingIndicator.IsRunning = isLoading;
+        }
+
+        private async Task HandleApiFailureAsync(SocialApiResult result, string fallbackTitle, string fallbackMessage)
+        {
+            await DisplayAlertAsync(
+                result.IsUnauthorized ? "Oturum Gerekli" : fallbackTitle,
+                result.ErrorMessage ?? fallbackMessage,
+                "Tamam");
+
+            if (result.IsUnauthorized)
+            {
+                try
+                {
+                    if (Shell.Current is not null)
+                    {
+                        await Shell.Current.GoToAsync("//LoginPage");
+                    }
+                }
+                catch (Exception)
+                {
+                    // LoginPage rotası erişilemezse sayfa mevcut durumunda kalır
+                }
+            }
         }
     }
 }

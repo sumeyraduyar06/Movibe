@@ -48,6 +48,12 @@
         BackgroundColor="#211C28"
         TextColor="#C797FF" />
 
+            <Button x:Name="SuggestMovieButton"
+        Text="Tavsiye Et"
+        Clicked="OnSuggestMovieClicked"
+        BackgroundColor="#211C28"
+        TextColor="#C797FF" />
+
             <Label Text="{Binding Overview}"
        FontSize="16"
        TextColor="#FAF6FF"

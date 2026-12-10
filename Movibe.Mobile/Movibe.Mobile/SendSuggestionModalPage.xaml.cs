@@ -82,10 +82,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "Yükleme Hatası",
-                        result.ErrorMessage ?? "Arkadaş listesi yüklenemedi.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "Yükleme Hatası", "Arkadaş listesi yüklenemedi.");
                     return;
                 }
 
@@ -194,10 +191,7 @@ namespace Movibe.Mobile
 
                 if (!result.IsSuccess)
                 {
-                    await DisplayAlertAsync(
-                        result.IsUnauthorized ? "Oturum Gerekli" : "Tavsiye Gönderilemedi",
-                        result.ErrorMessage ?? "Film tavsiyesi gönderilemedi.",
-                        "Tamam");
+                    await HandleApiFailureAsync(result, "Tavsiye Gönderilemedi", "Film tavsiyesi gönderilemedi.");
                     return;
                 }
 
@@ -237,6 +231,31 @@ namespace Movibe.Mobile
         {
             LoadingIndicator.IsVisible = isLoading;
             LoadingIndicator.IsRunning = isLoading;
+        }
+
+        private async Task HandleApiFailureAsync(SocialApiResult result, string fallbackTitle, string fallbackMessage)
+        {
+            await DisplayAlertAsync(
+                result.IsUnauthorized ? "Oturum Gerekli" : fallbackTitle,
+                result.ErrorMessage ?? fallbackMessage,
+                "Tamam");
+
+            if (result.IsUnauthorized)
+            {
+                await CloseModalSafelyAsync();
+
+                try
+                {
+                    if (Shell.Current is not null)
+                    {
+                        await Shell.Current.GoToAsync("//LoginPage");
+                    }
+                }
+                catch (Exception)
+                {
+                    // LoginPage rotası erişilemezse sessizce geçilir
+                }
+            }
         }
     }
 }
