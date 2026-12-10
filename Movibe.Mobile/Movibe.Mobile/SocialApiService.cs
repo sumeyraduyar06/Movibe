@@ -45,7 +45,7 @@ namespace Movibe.Mobile
 
     public class SocialApiService //Sosyal Sistem (arkadaşlık, engelleme, film tavsiyesi) API istemcisi
     {
-        public const string JwtTokenStorageKey = "jwt_token";
+        public const string JwtTokenStorageKey = "movibe_access_token"; //Özge'nin ApiService.cs (SecureStorage) anahtarıyla birebir uyumlu
         private const int ApiHttpPort = 5103;
         private const string SessionExpiredMessage = "Oturum süreniz doldu, lütfen tekrar giriş yapın.";
 

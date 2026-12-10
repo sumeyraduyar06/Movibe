@@ -38,6 +38,7 @@ namespace Movibe.Api
                     && !blockedUserIds.Contains(u.UserId)
                     && u.Username.ToLower().Contains(normalizedQuery))
                 .OrderBy(u => u.Username)
+                .Take(50)
                 .ToListAsync(cancellationToken);
 
             if (matchingUsers.Count == 0)
