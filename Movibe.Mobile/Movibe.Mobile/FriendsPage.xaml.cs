@@ -385,12 +385,16 @@ namespace Movibe.Mobile
 
         private async void OnFriendRequestsClicked(object? sender, EventArgs e)
         {
-            await NavigateByShellRouteSafelyAsync("friend-requests", "Gelen İstekler");
+            await NavigateByShellRouteOrFallbackAsync(
+                "friend-requests",
+                () => new FriendRequestsPage(_socialApiService));
         }
 
         private async void OnSuggestionsClicked(object? sender, EventArgs e)
         {
-            await NavigateByShellRouteSafelyAsync("suggestions", "Tavsiyeler");
+            await NavigateByShellRouteOrFallbackAsync(
+                "suggestions",
+                () => new SuggestionsPage(_socialApiService));
         }
 
         private async void OnBlockedUsersClicked(object? sender, EventArgs e)
@@ -398,25 +402,22 @@ namespace Movibe.Mobile
             await Navigation.PushAsync(new BlockedUsersPage(_socialApiService));
         }
 
-        private async Task NavigateByShellRouteSafelyAsync(string route, string pageTitle)
+        private async Task NavigateByShellRouteOrFallbackAsync(string route, Func<Page> fallbackFactory)
         {
             try
             {
-                if (Shell.Current is null)
+                if (Shell.Current is not null)
                 {
-                    await DisplayAlertAsync("Bilgi", $"{pageTitle} ekranı henüz navigasyona bağlı değil.", "Tamam");
+                    await Shell.Current.GoToAsync(route);
                     return;
                 }
-
-                await Shell.Current.GoToAsync(route);
             }
             catch (Exception)
             {
-                await DisplayAlertAsync(
-                    "Bilgi",
-                    $"{pageTitle} rotası ({route}) henüz AppShell'e kayıtlı değil; ekip entegrasyonu sonrasında açılacaktır.",
-                    "Tamam");
+                // Rota AppShell'e henüz kayıtlı değilse doğrudan sayfa örneğiyle geçilir
             }
+
+            await Navigation.PushAsync(fallbackFactory());
         }
 
         private void SetLoading(bool isLoading)
