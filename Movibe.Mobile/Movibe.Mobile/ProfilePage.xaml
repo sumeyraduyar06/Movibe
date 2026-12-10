@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Movibe.Mobile"
+             x:Class="Movibe.Mobile.ProfilePage"
+             x:DataType="local:ProfileViewModel"
+             x:Name="ProfileRoot"
+             Title="Profilim"
+             BackgroundColor="#121212">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24" Spacing="16">
+            <Label Text="{Binding Username}"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   TextColor="White"
+                   HorizontalOptions="Center" />
+
+            <Label Text="{Binding Email}"
+                   FontSize="14"
+                   TextColor="#AAAAAA"
+                   HorizontalOptions="Center" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#E50914"
+                               HorizontalOptions="Center" />
+
+            <Label Text="{Binding StatusMessage}"
+                   IsVisible="{Binding HasStatus}"
+                   TextColor="#4CAF50"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center" />
+
+            <Label Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding HasError}"
+                   TextColor="#FF6B6B"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center" />
+
+            <Label Text="Avatarını Seç"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   TextColor="#CCCCCC" />
+
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Avatars}" Spacing="12">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="local:AvatarOption">
+                            <Border Stroke="{Binding BorderColor}"
+                                    StrokeThickness="2"
+                                    BackgroundColor="{Binding CardBackgroundColor}"
+                                    StrokeShape="RoundRectangle 12"
+                                    Padding="10"
+                                    WidthRequest="92">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding BindingContext.SelectAvatarCommand, Source={x:Reference ProfileRoot}}"
+                                        CommandParameter="{Binding FileName}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Border StrokeShape="Ellipse"
+                                            WidthRequest="56"
+                                            HeightRequest="56"
+                                            BackgroundColor="#2A2A2A"
+                                            StrokeThickness="0"
+                                            HorizontalOptions="Center">
+                                        <Image Source="{Binding FileName}"
+                                               Aspect="AspectFill"
+                                               WidthRequest="56"
+                                               HeightRequest="56" />
+                                    </Border>
+                                    <Label Text="{Binding Label}"
+                                           TextColor="White"
+                                           FontSize="12"
+                                           HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <Label Text="Ad Soyad" TextColor="#CCCCCC" FontSize="13" />
+            <Entry Text="{Binding FullName}"
+                   TextColor="White"
+                   PlaceholderColor="#777777"
+                   BackgroundColor="#1E1E1E" />
+
+            <Label Text="Yaş" TextColor="#CCCCCC" FontSize="13" />
+            <Entry Text="{Binding AgeText}"
+                   Keyboard="Numeric"
+                   TextColor="White"
+                   PlaceholderColor="#777777"
+                   BackgroundColor="#1E1E1E" />
+
+            <Button Text="Profili ve Avatarı Kaydet"
+                    Command="{Binding SaveProfileCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="#E50914"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    HeightRequest="46"
+                    CornerRadius="8" />
+
+            <BoxView HeightRequest="1" Color="#2A2A2A" Margin="0,8" />
+
+            <Label Text="Sevdiğin Film Türleri"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   TextColor="#CCCCCC" />
+
+            <FlexLayout BindableLayout.ItemsSource="{Binding Genres}"
+                        Wrap="Wrap"
+                        JustifyContent="Start"
+                        AlignItems="Start">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="local:SelectableGenreItem">
+                        <Border Stroke="{Binding ChipBorderColor}"
+                                StrokeThickness="1.5"
+                                BackgroundColor="{Binding ChipBackgroundColor}"
+                                StrokeShape="RoundRectangle 20"
+                                Padding="14,8"
+                                Margin="0,0,8,8">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.ToggleGenreCommand, Source={x:Reference ProfileRoot}}"
+                                    CommandParameter="{Binding GenreId}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{Binding Name}"
+                                   TextColor="White"
+                                   FontSize="14" />
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+
+            <Button Text="Tür Tercihlerini Kaydet"
+                    Command="{Binding SavePreferencesCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="#2E7D32"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    HeightRequest="46"
+                    CornerRadius="8" />
+
+            <Button Text="Çıkış Yap"
+                    Command="{Binding LogoutCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="#333333"
+                    TextColor="#FF6B6B"
+                    FontAttributes="Bold"
+                    HeightRequest="46"
+                    CornerRadius="8"
+                    Margin="0,8,0,24" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

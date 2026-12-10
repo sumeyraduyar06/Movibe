@@ -7,8 +7,22 @@
     Title="Movibe.Mobile">
 
     <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MovieDetailPage}"
-        Route="MainPage" />
+        Title="Giriş Yap"
+        ContentTemplate="{DataTemplate local:LoginPage}"
+        Route="LoginPage"
+        Shell.FlyoutItemIsVisible="False"
+        Shell.TabBarIsVisible="False" />
+
+    <TabBar>
+        <ShellContent
+            Title="Home"
+            ContentTemplate="{DataTemplate local:MovieDetailPage}"
+            Route="MainPage" />
+
+        <ShellContent
+            Title="Profilim"
+            ContentTemplate="{DataTemplate local:ProfilePage}"
+            Route="ProfilePage" />
+    </TabBar>
 
 </Shell>

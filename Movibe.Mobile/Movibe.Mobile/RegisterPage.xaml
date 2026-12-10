@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Movibe.Mobile"
+             x:Class="Movibe.Mobile.RegisterPage"
+             x:DataType="local:RegisterViewModel"
+             Title="Kayıt Ol"
+             BackgroundColor="#121212">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24,32" Spacing="16" VerticalOptions="Center">
+            <Label Text="Movibe"
+                   FontSize="34"
+                   FontAttributes="Bold"
+                   TextColor="#E50914"
+                   HorizontalOptions="Center" />
+
+            <Label Text="Yeni Hesap Oluştur"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   TextColor="White"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,8" />
+
+            <Label Text="Kullanıcı Adı" TextColor="#CCCCCC" FontSize="13" />
+            <Entry Placeholder="ornek_kullanici"
+                   Text="{Binding Username}"
+                   TextColor="White"
+                   PlaceholderColor="#777777"
+                   BackgroundColor="#1E1E1E" />
+
+            <Label Text="Ad Soyad" TextColor="#CCCCCC" FontSize="13" />
+            <Entry Placeholder="Adınız ve Soyadınız"
+                   Text="{Binding FullName}"
+                   TextColor="White"
+                   PlaceholderColor="#777777"
+                   BackgroundColor="#1E1E1E" />
+
+            <Label Text="Yaş" TextColor="#CCCCCC" FontSize="13" />
+            <Entry Placeholder="22"
+                   Keyboard="Numeric"
+                   Text="{Binding AgeText}"
+                   TextColor="White"
+                   PlaceholderColor="#777777"
+                   BackgroundColor="#1E1E1E" />
+
+            <Label Text="E-posta" TextColor="#CCCCCC" FontSize="13" />
+            <Entry Placeholder="ornek@mail.com"
+                   Keyboard="Email"
+                   Text="{Binding Email}"
+                   TextColor="White"
+                   PlaceholderColor="#777777"
+                   BackgroundColor="#1E1E1E" />
+
+            <Label Text="Şifre" TextColor="#CCCCCC" FontSize="13" />
+            <Entry Placeholder="Şifrenizi girin"
+                   IsPassword="True"
+                   Text="{Binding Password}"
+                   TextColor="White"
+                   PlaceholderColor="#777777"
+                   BackgroundColor="#1E1E1E" />
+
+            <Label Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding HasError}"
+                   TextColor="#FF6B6B"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#E50914"
+                               HorizontalOptions="Center" />
+
+            <Button Text="Kayıt Ol"
+                    Command="{Binding RegisterCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="#E50914"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    HeightRequest="48"
+                    CornerRadius="8"
+                    Margin="0,8,0,0" />
+
+            <Button Text="Zaten hesabın var mı? Giriş Yap"
+                    Command="{Binding GoToLoginCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="Transparent"
+                    TextColor="#CCCCCC"
+                    FontSize="14" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

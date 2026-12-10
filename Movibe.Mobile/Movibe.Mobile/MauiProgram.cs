@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace Movibe.Mobile
 {
@@ -16,6 +16,14 @@ namespace Movibe.Mobile
                 });
 
             builder.Services.AddSingleton<ApiService>();
+            builder.Services.AddTransient<RegisterViewModel>();
+            builder.Services.AddTransient<RegisterPage>();
+            builder.Services.AddTransient<LoginViewModel>();
+            builder.Services.AddTransient<LoginPage>();
+            builder.Services.AddTransient<GenrePreferencesViewModel>();
+            builder.Services.AddTransient<GenrePreferencesPage>();
+            builder.Services.AddTransient<ProfileViewModel>();
+            builder.Services.AddTransient<ProfilePage>();
 
 #if DEBUG
     		builder.Logging.AddDebug();
