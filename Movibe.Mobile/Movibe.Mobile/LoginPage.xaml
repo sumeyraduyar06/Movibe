@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Movibe.Mobile"
+             x:Class="Movibe.Mobile.LoginPage"
+             x:DataType="local:LoginViewModel"
+             Title="Giriş Yap"
+             Shell.BackgroundColor="#0E0914"
+             Shell.TitleColor="#FFFFFF"
+             Shell.ForegroundColor="#B78CFF"
+             BackgroundColor="#0E0914">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24,40" Spacing="16" VerticalOptions="Center">
+            <Border StrokeShape="RoundRectangle 20"
+                    WidthRequest="80"
+                    HeightRequest="80"
+                    BackgroundColor="#1C1626"
+                    Stroke="#B78CFF"
+                    StrokeThickness="1.5"
+                    HorizontalOptions="Center">
+                <Image Source="movibe_logo.png"
+                       Aspect="AspectFit"
+                       WidthRequest="68"
+                       HeightRequest="68" />
+            </Border>
+
+            <Label Text="Movibe"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   TextColor="#B78CFF"
+                   HorizontalOptions="Center" />
+
+            <Label Text="Hesabına Giriş Yap"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   TextColor="White"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,12" />
+
+            <Label Text="E-posta" TextColor="#A79CB8" FontSize="13" />
+            <Entry Placeholder="ornek@mail.com"
+                   Keyboard="Email"
+                   Text="{Binding Email}"
+                   TextColor="White"
+                   PlaceholderColor="#6E6380"
+                   BackgroundColor="#1C1626" />
+
+            <Label Text="Şifre" TextColor="#A79CB8" FontSize="13" />
+            <Grid ColumnDefinitions="*,Auto" BackgroundColor="#1C1626" Padding="4,0">
+                <Entry Grid.Column="0"
+                       Placeholder="Şifrenizi girin"
+                       IsPassword="{Binding IsPasswordHidden}"
+                       Text="{Binding Password}"
+                       TextColor="White"
+                       PlaceholderColor="#6E6380"
+                       BackgroundColor="Transparent" />
+                <Button Grid.Column="1"
+                        Text="{Binding PasswordToggleText}"
+                        Command="{Binding TogglePasswordVisibilityCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="#B78CFF"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        Padding="10,0" />
+            </Grid>
+
+            <Label Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding HasError}"
+                   TextColor="#FF6B6B"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#B78CFF"
+                               HorizontalOptions="Center" />
+
+            <Button Text="Giriş Yap"
+                    Command="{Binding LoginCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="#7C4DFF"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    HeightRequest="48"
+                    CornerRadius="12"
+                    Margin="0,8,0,0" />
+
+            <Button Text="Hesabın yok mu? Kayıt Ol"
+                    Command="{Binding GoToRegisterCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="Transparent"
+                    TextColor="#B78CFF"
+                    FontSize="14" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

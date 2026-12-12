@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Movibe.Mobile"
+             x:Class="Movibe.Mobile.ProfilePage"
+             x:DataType="local:ProfileViewModel"
+             x:Name="ProfileRoot"
+             Title="Profilim"
+             Shell.BackgroundColor="#0E0914"
+             Shell.TitleColor="#FFFFFF"
+             Shell.ForegroundColor="#B78CFF"
+             BackgroundColor="#0E0914">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24" Spacing="20">
+
+            <!-- Üst Profil Kartı (Mockup'taki sade başlık + sağda Düzenle butonu) -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" VerticalOptions="Center">
+                <Border Grid.Column="0"
+                        StrokeShape="Ellipse"
+                        WidthRequest="60"
+                        HeightRequest="60"
+                        BackgroundColor="#1C1626"
+                        Stroke="#B78CFF"
+                        StrokeThickness="1.5">
+                    <Image Source="{Binding SelectedAvatar}"
+                           Aspect="AspectFill"
+                           WidthRequest="60"
+                           HeightRequest="60" />
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                    <Label Text="{Binding FullName}"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+                    <Label Text="{Binding ProfileSubtitle}"
+                           FontSize="13"
+                           TextColor="#A79CB8" />
+                </VerticalStackLayout>
+
+                <Button Grid.Column="2"
+                        Text="{Binding EditProfileButtonText}"
+                        Command="{Binding ToggleEditProfileCommand}"
+                        BackgroundColor="#1C1626"
+                        TextColor="#B78CFF"
+                        BorderColor="#3A2E4F"
+                        BorderWidth="1"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        HeightRequest="34"
+                        Padding="12,0"
+                        CornerRadius="10"
+                        VerticalOptions="Center" />
+            </Grid>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#B78CFF"
+                               HorizontalOptions="Center" />
+
+            <Label Text="{Binding StatusMessage}"
+                   IsVisible="{Binding HasStatus}"
+                   TextColor="#B78CFF"
+                   FontSize="13"
+                   HorizontalTextAlignment="Center" />
+
+            <Label Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding HasError}"
+                   TextColor="#FF6B6B"
+                   FontSize="13"
+                   HorizontalTextAlignment="Center" />
+
+            <!-- Sadece 'Düzenle'ye basıldığında açılan Profil & Avatar düzenleme paneli -->
+            <Border IsVisible="{Binding IsEditingProfile}"
+                    BackgroundColor="#1C1626"
+                    Stroke="#3A2E4F"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Avatarını Değiştir"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="#B78CFF" />
+
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Avatars}" Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="local:AvatarOption">
+                                    <Border Stroke="{Binding BorderColor}"
+                                            StrokeThickness="2"
+                                            BackgroundColor="{Binding CardBackgroundColor}"
+                                            StrokeShape="RoundRectangle 12"
+                                            Padding="8"
+                                            WidthRequest="84">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding BindingContext.SelectAvatarCommand, Source={x:Reference ProfileRoot}}"
+                                                CommandParameter="{Binding FileName}" />
+                                        </Border.GestureRecognizers>
+                                        <VerticalStackLayout Spacing="5" HorizontalOptions="Center">
+                                            <Border StrokeShape="Ellipse"
+                                                    WidthRequest="48"
+                                                    HeightRequest="48"
+                                                    BackgroundColor="#2A2038"
+                                                    StrokeThickness="0"
+                                                    HorizontalOptions="Center">
+                                                <Image Source="{Binding FileName}"
+                                                       Aspect="AspectFill"
+                                                       WidthRequest="48"
+                                                       HeightRequest="48" />
+                                            </Border>
+                                            <Label Text="{Binding Label}"
+                                                   TextColor="White"
+                                                   FontSize="11"
+                                                   HorizontalTextAlignment="Center" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+
+                    <Label Text="İsim soyisim" TextColor="#A79CB8" FontSize="12" />
+                    <Entry Text="{Binding FullName}"
+                           TextColor="White"
+                           PlaceholderColor="#6E6380"
+                           BackgroundColor="#120D1A" />
+
+                    <Label Text="Yaş" TextColor="#A79CB8" FontSize="12" />
+                    <Entry Text="{Binding AgeText}"
+                           Keyboard="Numeric"
+                           TextColor="White"
+                           PlaceholderColor="#6E6380"
+                           BackgroundColor="#120D1A" />
+
+                    <Button Text="Değişiklikleri Kaydet"
+                            Command="{Binding SaveProfileCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            BackgroundColor="#7C4DFF"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            HeightRequest="44"
+                            CornerRadius="10" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Tür Tercihleri Bölümü (Varsayılan: sade seçili türler; sağda Düzenle) -->
+            <VerticalStackLayout Spacing="12">
+                <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                    <Label Grid.Column="0"
+                           Text="Tür tercihleri"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           VerticalOptions="Center" />
+
+                    <Button Grid.Column="1"
+                            Text="{Binding EditGenresButtonText}"
+                            Command="{Binding ToggleEditGenresCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="#B78CFF"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            Padding="6,0" />
+                </Grid>
+
+                <!-- Okuma Modu: Yalnızca kullanıcının seçili türleri -->
+                <VerticalStackLayout IsVisible="{Binding IsNotEditingGenres}" Spacing="8">
+                    <Label Text="Henüz film türü seçilmedi."
+                           IsVisible="{Binding HasNoSelectedGenres}"
+                           TextColor="#6E6380"
+                           FontSize="13" />
+
+                    <FlexLayout BindableLayout.ItemsSource="{Binding SelectedGenres}"
+                                Wrap="Wrap"
+                                JustifyContent="Start"
+                                AlignItems="Start">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="local:SelectableGenreItem">
+                                <Border Stroke="#3A2E4F"
+                                        StrokeThickness="1"
+                                        BackgroundColor="#1C1626"
+                                        StrokeShape="RoundRectangle 18"
+                                        Padding="14,7"
+                                        Margin="0,0,8,8">
+                                    <Label Text="{Binding Name}"
+                                           TextColor="White"
+                                           FontSize="13" />
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                </VerticalStackLayout>
+
+                <!-- Düzenleme Modu: Tüm canlı TMDB türleri + Kaydet -->
+                <VerticalStackLayout IsVisible="{Binding IsEditingGenres}" Spacing="12">
+                    <FlexLayout BindableLayout.ItemsSource="{Binding Genres}"
+                                Wrap="Wrap"
+                                JustifyContent="Start"
+                                AlignItems="Start">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="local:SelectableGenreItem">
+                                <Border Stroke="{Binding ChipBorderColor}"
+                                        StrokeThickness="1.5"
+                                        BackgroundColor="{Binding ChipBackgroundColor}"
+                                        StrokeShape="RoundRectangle 18"
+                                        Padding="14,7"
+                                        Margin="0,0,8,8">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding BindingContext.ToggleGenreCommand, Source={x:Reference ProfileRoot}}"
+                                            CommandParameter="{Binding GenreId}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{Binding Name}"
+                                           TextColor="White"
+                                           FontSize="13" />
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <Button Text="Tür Tercihlerini Kaydet"
+                            Command="{Binding SavePreferencesCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            BackgroundColor="#7C4DFF"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            HeightRequest="44"
+                            CornerRadius="10" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="1" Color="#241B31" />
+
+            <!-- Hesap Bilgileri (Mockup'taki sade 2 sütunlu bilgi tablosu) -->
+            <VerticalStackLayout Spacing="14">
+                <Label Text="Hesap bilgileri"
+                       FontSize="17"
+                       FontAttributes="Bold"
+                       TextColor="White" />
+
+                <Grid ColumnDefinitions="*,Auto" Padding="0,2">
+                    <Label Grid.Column="0" Text="Kullanıcı adı" TextColor="#A79CB8" FontSize="14" />
+                    <Label Grid.Column="1" Text="{Binding RawUsername}" TextColor="White" FontSize="14" FontAttributes="Bold" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" Padding="0,2">
+                    <Label Grid.Column="0" Text="İsim soyisim" TextColor="#A79CB8" FontSize="14" />
+                    <Label Grid.Column="1" Text="{Binding FullName}" TextColor="White" FontSize="14" FontAttributes="Bold" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" Padding="0,2">
+                    <Label Grid.Column="0" Text="Yaş" TextColor="#A79CB8" FontSize="14" />
+                    <Label Grid.Column="1" Text="{Binding AgeText}" TextColor="White" FontSize="14" FontAttributes="Bold" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" Padding="0,2">
+                    <Label Grid.Column="0" Text="E-posta" TextColor="#A79CB8" FontSize="14" />
+                    <Label Grid.Column="1" Text="{Binding Email}" TextColor="White" FontSize="14" FontAttributes="Bold" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" Padding="0,2">
+                    <Label Grid.Column="0" Text="Şifre" TextColor="#A79CB8" FontSize="14" />
+                    <Label Grid.Column="1" Text="••••••••" TextColor="White" FontSize="14" FontAttributes="Bold" />
+                </Grid>
+            </VerticalStackLayout>
+
+            <Button Text="Çıkış Yap"
+                    Command="{Binding LogoutCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="#1C1626"
+                    TextColor="#FF6B6B"
+                    BorderColor="#3A2E4F"
+                    BorderWidth="1"
+                    FontAttributes="Bold"
+                    HeightRequest="46"
+                    CornerRadius="12"
+                    Margin="0,12,0,24" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Movibe.Mobile"
+             x:Class="Movibe.Mobile.GenrePreferencesPage"
+             x:DataType="local:GenrePreferencesViewModel"
+             x:Name="PreferencesRoot"
+             Title="Avatar ve Tür Seçimi"
+             Shell.BackgroundColor="#0E0914"
+             Shell.TitleColor="#FFFFFF"
+             Shell.ForegroundColor="#B78CFF"
+             BackgroundColor="#0E0914">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24" Spacing="20">
+            <Label Text="Profilini Kişiselleştir"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   TextColor="White"
+                   HorizontalOptions="Center" />
+
+            <Label Text="1. Hazır Avatarını Seç"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   TextColor="#B78CFF" />
+
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Avatars}" Spacing="12">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="local:AvatarOption">
+                            <Border Stroke="{Binding BorderColor}"
+                                    StrokeThickness="2"
+                                    BackgroundColor="{Binding CardBackgroundColor}"
+                                    StrokeShape="RoundRectangle 12"
+                                    Padding="10"
+                                    WidthRequest="92">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding BindingContext.SelectAvatarCommand, Source={x:Reference PreferencesRoot}}"
+                                        CommandParameter="{Binding FileName}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Border StrokeShape="Ellipse"
+                                            WidthRequest="56"
+                                            HeightRequest="56"
+                                            BackgroundColor="#2A2038"
+                                            StrokeThickness="0"
+                                            HorizontalOptions="Center">
+                                        <Image Source="{Binding FileName}"
+                                               Aspect="AspectFill"
+                                               WidthRequest="56"
+                                               HeightRequest="56" />
+                                    </Border>
+                                    <Label Text="{Binding Label}"
+                                           TextColor="White"
+                                           FontSize="12"
+                                           HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <Label Text="2. Sevdiğin Film Türlerini Seç"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   TextColor="#B78CFF" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#B78CFF"
+                               HorizontalOptions="Center" />
+
+            <FlexLayout BindableLayout.ItemsSource="{Binding Genres}"
+                        Wrap="Wrap"
+                        JustifyContent="Start"
+                        AlignItems="Start">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="local:SelectableGenreItem">
+                        <Border Stroke="{Binding ChipBorderColor}"
+                                StrokeThickness="1.5"
+                                BackgroundColor="{Binding ChipBackgroundColor}"
+                                StrokeShape="RoundRectangle 20"
+                                Padding="14,8"
+                                Margin="0,0,8,8">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.ToggleGenreCommand, Source={x:Reference PreferencesRoot}}"
+                                    CommandParameter="{Binding GenreId}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{Binding Name}"
+                                   TextColor="White"
+                                   FontSize="14" />
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+
+            <Label Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding HasError}"
+                   TextColor="#FF6B6B"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center" />
+
+            <Button Text="Kaydet ve Devam Et"
+                    Command="{Binding SavePreferencesCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="#7C4DFF"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    HeightRequest="48"
+                    CornerRadius="12"
+                    Margin="0,8,0,16" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
