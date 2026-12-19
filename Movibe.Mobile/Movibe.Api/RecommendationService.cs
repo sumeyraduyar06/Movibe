@@ -75,17 +75,18 @@ namespace Movibe.Api
     IEnumerable<int> preferredGenreIds,
     ITransformer? model,
     IEnumerable<int> watchedMovieIds,
-    int limit = 20)
+    int limit = 20,
+    IReadOnlyDictionary<int, int>? likedGenreWeights = null)
         {
             var excludedIds = ratings
-                .Where(r => r.UserId == userId)
-                .Select(r => r.TmdbId)
+                .Where(rating => rating.UserId == userId)
+                .Select(rating => rating.TmdbId)
                 .Concat(watchedMovieIds)
                 .ToHashSet();
 
             var candidates = movies
-                .Where(m => !excludedIds.Contains(m.TmdbId))
-                .DistinctBy(m => m.TmdbId)
+                .Where(movie => !excludedIds.Contains(movie.TmdbId))
+                .DistinctBy(movie => movie.TmdbId)
                 .ToList();
 
             var recommendations = model is null
@@ -93,26 +94,65 @@ namespace Movibe.Api
                 : RankRecommendations(candidates, ratings, userId, model);
 
             var recommendedIds = recommendations
-                .Select(r => r.Movie.TmdbId)
+                .Select(recommendation => recommendation.Movie.TmdbId)
                 .ToHashSet();
 
-            var fallbackMovies = GetRecommendationsByGenre(
-                candidates, preferredGenreIds);
+            var preferredGenres = preferredGenreIds.ToHashSet();
+            var fallbackMovies = GetRecommendationsByGenre(candidates, preferredGenres);
 
             if (fallbackMovies.Count == 0)
             {
                 fallbackMovies = candidates;
             }
 
-            recommendations.AddRange(fallbackMovies
-                .Where(m => !recommendedIds.Contains(m.TmdbId))
-                .Select(m => new RecommendationDto
+            if (likedGenreWeights is { Count: > 0 } weights)
+            {
+                var rankedCandidates = candidates
+                    .Where(movie => !recommendedIds.Contains(movie.TmdbId))
+                    .OrderByDescending(movie => movie.GenreIds
+                        .Distinct()
+                        .Sum(genreId => weights.GetValueOrDefault(genreId)))
+                    .ThenByDescending(movie => movie.GenreIds.Any(preferredGenres.Contains))
+                    .ToList();
+
+                var diversePicks = new List<MovieDto>();
+                var pickedIds = new HashSet<int>();
+                var coveredGenres = new HashSet<int>();
+
+                foreach (int genreId in weights
+                    .OrderByDescending(pair => pair.Value)
+                    .ThenBy(pair => pair.Key)
+                    .Select(pair => pair.Key))
                 {
-                    Movie = m,
+                    if (coveredGenres.Contains(genreId))
+                        continue;
+
+                    var pick = rankedCandidates.FirstOrDefault(movie =>
+                        !pickedIds.Contains(movie.TmdbId) &&
+                        movie.GenreIds.Contains(genreId));
+
+                    if (pick is null)
+                        continue;
+
+                    diversePicks.Add(pick);
+                    pickedIds.Add(pick.TmdbId);
+                    coveredGenres.UnionWith(pick.GenreIds);
+                }
+
+                fallbackMovies = diversePicks
+                    .Concat(rankedCandidates.Where(movie => !pickedIds.Contains(movie.TmdbId)))
+                    .ToList();
+            }
+
+            recommendations.AddRange(fallbackMovies
+                .Where(movie => !recommendedIds.Contains(movie.TmdbId))
+                .Select(movie => new RecommendationDto
+                {
+                    Movie = movie,
                     PredictedScore = null
                 }));
 
             return recommendations.Take(limit).ToList();
         }
     }
-}
+    }

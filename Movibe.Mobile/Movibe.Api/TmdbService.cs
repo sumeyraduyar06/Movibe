@@ -91,6 +91,24 @@ namespace Movibe.Api
         }
 
 
+
+        public async Task<int[]> GetMovieGenreIdsAsync(
+         int tmdbId,
+         CancellationToken cancellationToken = default)
+        {
+            using var response = await _httpClient.GetAsync(
+                $"movie/{tmdbId}", cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+                return [];
+
+            var movie = await response.Content.ReadFromJsonAsync<TmdbMovieDetailDto>(
+                cancellationToken: cancellationToken);
+
+            return movie?.Genres?.Select(genre => genre.GenreId).ToArray() ?? [];
+        }
+
+
         public async Task<List<GenreDto>> GetGenresAsync(CancellationToken cancellationToken = default)//film türlerinin adlarını ve kimliklerini verir
         {
             var response = await _httpClient.GetFromJsonAsync<TmdbGenreListDto>("genre/movie/list?language=tr-TR", cancellationToken);

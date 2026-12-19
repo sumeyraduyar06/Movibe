@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.ML;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Movibe.Api.Controllers
 {
@@ -46,6 +47,7 @@ namespace Movibe.Api.Controllers
         [HttpGet("personalized")]
         public async Task<ActionResult<List<RecommendationDto>>> GetPersonalized(
             [FromServices] AppDbContext dbContext,
+            [FromServices] IMemoryCache genreCache,
             CancellationToken cancellationToken,
             [FromQuery] int limit = 20)
         {
@@ -98,6 +100,102 @@ namespace Movibe.Api.Controllers
                     .GetMoviesByGenreAsync(genreId, cancellationToken));
             }
 
+            var candidateGenres = movies
+    .DistinctBy(movie => movie.TmdbId)
+    .ToDictionary(movie => movie.TmdbId, movie => movie.GenreIds);
+
+            var likedRatings = ratings
+                .Where(rating => rating.UserId == currentUserId && rating.Score >= 4)
+                .OrderByDescending(rating => rating.Score)
+                .ThenBy(rating => rating.TmdbId)
+                .Take(8)
+                .ToList();
+
+            var likedMovies = await Task.WhenAll(likedRatings.Select(async rating =>
+            {
+                if (candidateGenres.TryGetValue(rating.TmdbId, out var knownGenres))
+                    return (rating.Score, Genres: knownGenres);
+
+                string cacheKey = $"recommendation:genres:{rating.TmdbId}";
+
+                if (genreCache.TryGetValue<int[]>(cacheKey, out var cachedGenres) &&
+                    cachedGenres is not null)
+                {
+                    return (rating.Score, Genres: cachedGenres);
+                }
+
+                try
+                {
+                    var genres = await _tmdbService.GetMovieGenreIdsAsync(
+                        rating.TmdbId, cancellationToken);
+
+                    if (genres.Length > 0)
+                        genreCache.Set(cacheKey, genres, TimeSpan.FromHours(6));
+
+                    return (rating.Score, Genres: genres);
+                }
+                catch (HttpRequestException)
+                {
+                    return (rating.Score, Genres: Array.Empty<int>());
+                }
+            }));
+
+            var likedGenreWeights = new Dictionary<int, int>();
+
+            foreach (var (score, genres) in likedMovies)
+            {
+                foreach (int genreId in genres.Distinct())
+                {
+                    likedGenreWeights[genreId] =
+                        likedGenreWeights.GetValueOrDefault(genreId) + (score - 3);
+                }
+            }
+
+            var excludedFromDiscovery = ratings
+    .Where(rating => rating.UserId == currentUserId)
+    .Select(rating => rating.TmdbId)
+    .Concat(watchedMovieIds)
+    .ToHashSet();
+
+            var candidateCountsByGenre = movies
+                .Where(movie => !excludedFromDiscovery.Contains(movie.TmdbId))
+                .DistinctBy(movie => movie.TmdbId)
+                .SelectMany(movie => movie.GenreIds.Distinct())
+                .GroupBy(genreId => genreId)
+                .ToDictionary(group => group.Key, group => group.Count());
+
+            var genresToExpand = likedGenreWeights
+                .Where(pair => !genreIds.Contains(pair.Key) &&
+                               candidateCountsByGenre.GetValueOrDefault(pair.Key) < 5)
+                .OrderBy(pair => candidateCountsByGenre.GetValueOrDefault(pair.Key))
+                .ThenByDescending(pair => pair.Value)
+                .ThenBy(pair => pair.Key)
+                .Take(4)
+                .Select(pair => pair.Key);
+
+            var extraLists = await Task.WhenAll(genresToExpand.Select(async genreId =>
+            {
+                try
+                {
+                    return await genreCache.GetOrCreateAsync(
+                        $"recommendation:discover:{genreId}",
+                        entry =>
+                        {
+                            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15);
+                            return _tmdbService.GetMoviesByGenreAsync(genreId, cancellationToken);
+                        }) ?? new List<MovieDto>();
+                }
+                catch (HttpRequestException)
+                {
+                    return new List<MovieDto>();
+                }
+            }));
+
+            foreach (var extraMovies in extraLists)
+            {
+                movies.AddRange(extraMovies);
+            }
+
             ITransformer? model = null;
 
             //Yeterli puanlama geçmişi varsa modeli eğit
@@ -117,7 +215,8 @@ namespace Movibe.Api.Controllers
                     genreIds,
                     model,
                     watchedMovieIds,
-                    limit);
+                    limit,
+                    likedGenreWeights: likedGenreWeights);
 
             return Ok(recommendations);
         }

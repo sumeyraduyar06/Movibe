@@ -29,6 +29,8 @@ namespace Movibe.Mobile
                 return;
 
             _isLoading = true;
+            RecommendationSection.IsVisible = true;
+            PopularTitle.Text = "Popüler filmler";
             LoadingIndicator.IsVisible = true;
             LoadingIndicator.IsRunning = true;
             StatusLabel.Text = string.Empty;
@@ -109,8 +111,7 @@ namespace Movibe.Mobile
             }
         }
 
-        private async void OnSearchPressed(
-            object sender, EventArgs e)
+        private async void OnSearchPressed(object? sender, EventArgs e)
         {
             if (_isLoading)
                 return;
@@ -124,23 +125,48 @@ namespace Movibe.Mobile
             }
 
             _isLoading = true;
+            MovieSearchBar.Unfocus();
+            RecommendationSection.IsVisible = false;
+            PopularTitle.Text = "Arama sonuçları";
+            PopularMovies.ItemsSource = null;
+            StatusLabel.Text = string.Empty;
+            LoadingIndicator.IsVisible = true;
+            LoadingIndicator.IsRunning = true;
 
             try
             {
-                PopularMovies.ItemsSource =
-                    await _apiService.SearchMoviesAsync(query);
+                var results = await _apiService.SearchMoviesAsync(query);
 
-                PopularTitle.Text = "Arama sonuçları";
-                StatusLabel.Text = string.Empty;
+                if (!string.IsNullOrWhiteSpace(MovieSearchBar.Text))
+                {
+                    PopularMovies.ItemsSource = results;
+
+                    if (results.Count == 0)
+                        StatusLabel.Text = "Bu aramaya uygun film bulunamadı.";
+                }
             }
             catch (Exception ex)
             {
-                StatusLabel.Text =
-                    $"Arama hatası: {ex.Message}";
+                StatusLabel.Text = $"Arama hatası: {ex.Message}";
             }
             finally
             {
+                LoadingIndicator.IsRunning = false;
+                LoadingIndicator.IsVisible = false;
                 _isLoading = false;
+            }
+
+            if (string.IsNullOrWhiteSpace(MovieSearchBar.Text))
+                await LoadMoviesAsync();
+        }
+
+        private async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
+        {
+            if (!_isLoading &&
+                !RecommendationSection.IsVisible &&
+                string.IsNullOrWhiteSpace(e.NewTextValue))
+            {
+                await LoadMoviesAsync();
             }
         }
 
