@@ -1,4 +1,4 @@
-﻿using Movibe.Shared;
+using Movibe.Shared;
 using System.Net.Http.Json;
 using System.Reflection.Metadata.Ecma335;
 using System.Text.Json.Serialization;
@@ -91,6 +91,24 @@ namespace Movibe.Api
         }
 
 
+
+        public async Task<int[]> GetMovieGenreIdsAsync(
+         int tmdbId,
+         CancellationToken cancellationToken = default)
+        {
+            using var response = await _httpClient.GetAsync(
+                $"movie/{tmdbId}", cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+                return [];
+
+            var movie = await response.Content.ReadFromJsonAsync<TmdbMovieDetailDto>(
+                cancellationToken: cancellationToken);
+
+            return movie?.Genres?.Select(genre => genre.GenreId).ToArray() ?? [];
+        }
+
+
         public async Task<List<GenreDto>> GetGenresAsync(CancellationToken cancellationToken = default)//film türlerinin adlarını ve kimliklerini verir
         {
             var response = await _httpClient.GetFromJsonAsync<TmdbGenreListDto>("genre/movie/list?language=tr-TR", cancellationToken);
@@ -155,6 +173,44 @@ namespace Movibe.Api
         {
             [JsonPropertyName("results")]
             public List<TmdbMovieDto> Results { get; set; } = []; 
+        }
+
+        //tavsiye listeleri için oyuncu kadrosu çekmeden tek HTTP isteğiyle hafif MovieDto döndürür
+        public async Task<MovieDto?> GetMovieSummaryAsync(int tmdbId, CancellationToken cancellationToken = default)
+        {
+            if (tmdbId <= 0)
+            {
+                return null;
+            }
+
+            string url = $"movie/{tmdbId}?language=tr-TR";
+
+            using var response = await _httpClient.GetAsync(url, cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            var film = await response.Content.ReadFromJsonAsync<TmdbMovieDetailDto>(cancellationToken: cancellationToken);
+
+            if (film is null)
+            {
+                return null;
+            }
+
+            return new MovieDto
+            {
+                TmdbId = tmdbId,
+                Title = film.Title,
+                GenreIds = film.Genres.Select(genre => genre.GenreId).ToArray(),
+                PosterUrl = string.IsNullOrWhiteSpace(film.PosterPath)
+                    ? null
+                    : $"https://image.tmdb.org/t/p/w500{film.PosterPath}",
+                ReleaseYear = DateOnly.TryParse(film.ReleaseDate, out var date)
+                    ? date.Year
+                    : null
+            };
         }
     }
 }

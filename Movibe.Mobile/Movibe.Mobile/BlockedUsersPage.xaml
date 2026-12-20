@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Movibe.Mobile"
+             x:Class="Movibe.Mobile.BlockedUsersPage"
+             Title="Engellenenler"
+             BackgroundColor="#100E14">
+
+    <Grid RowDefinitions="Auto,Auto,*"
+          Padding="24"
+          RowSpacing="16">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+            <Label Text="Engellenen Kullanıcılar"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   TextColor="#FAF6FF" />
+            <Label Text="Engellediğiniz kullanıcılar sizi arayamaz, istek veya film tavsiyesi gönderemez."
+                   FontSize="13"
+                   TextColor="#AAA3B5" />
+        </VerticalStackLayout>
+
+        <ActivityIndicator x:Name="LoadingIndicator"
+                           Grid.Row="1"
+                           IsRunning="False"
+                           IsVisible="False"
+                           Color="#C797FF"
+                           HorizontalOptions="Center" />
+
+        <CollectionView x:Name="BlockedUsersCollectionView"
+                        Grid.Row="2"
+                        SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24"
+                                     VerticalOptions="Center"
+                                     HorizontalOptions="Center"
+                                     Spacing="8">
+                    <Label Text="Engellenen kullanıcı bulunmuyor."
+                           FontSize="15"
+                           TextColor="#AAA3B5"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:BlockedUserRow">
+                    <Border BackgroundColor="#211C28"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 14"
+                            Padding="14"
+                            Margin="0,0,0,12">
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="12"
+                              VerticalOptions="Center">
+
+                            <!-- Avatar veya baş harfli yuvarlak fallback -->
+                            <Border Grid.Column="0"
+                                    WidthRequest="44"
+                                    HeightRequest="44"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 22"
+                                    BackgroundColor="{Binding AvatarBackgroundColor}"
+                                    VerticalOptions="Center">
+                                <Grid>
+                                    <Label Text="{Binding Initials}"
+                                           IsVisible="{Binding ShowInitials}"
+                                           TextColor="#FAF6FF"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                    <Image Source="{Binding AvatarSource}"
+                                           IsVisible="{Binding HasAvatarImage}"
+                                           Aspect="AspectFill"
+                                           WidthRequest="44"
+                                           HeightRequest="44" />
+                                </Grid>
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Spacing="2"
+                                                 VerticalOptions="Center">
+                                <Label Text="{Binding FullName}"
+                                       FontSize="15"
+                                       FontAttributes="Bold"
+                                       TextColor="#FAF6FF"
+                                       LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding UsernameDisplay}"
+                                       FontSize="13"
+                                       TextColor="#C797FF"
+                                       LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+
+                            <Button Grid.Column="2"
+                                    Text="Engeli Kaldır"
+                                    FontSize="13"
+                                    Padding="12,8"
+                                    CornerRadius="10"
+                                    BackgroundColor="#C797FF"
+                                    TextColor="#100E14"
+                                    FontAttributes="Bold"
+                                    VerticalOptions="Center"
+                                    CommandParameter="{Binding .}"
+                                    Clicked="OnUnblockClicked" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

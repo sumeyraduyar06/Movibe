@@ -1,14 +1,17 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<Shell
-    x:Class="Movibe.Mobile.AppShell"
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:Movibe.Mobile"
-    Title="Movibe.Mobile">
+<?xml version="1.0" encoding="UTF-8"?>
+<Shell x:Class="Movibe.Mobile.AppShell" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:Movibe.Mobile" Title="Movibe" Shell.TabBarBackgroundColor="#17141D" Shell.TabBarTitleColor="#C797FF" Shell.TabBarUnselectedColor="#AAA3B5" Shell.BackgroundColor="#100E14" Shell.ForegroundColor="#FAF6FF" Shell.TitleColor="#FAF6FF" Shell.NavBarHasShadow="False" Shell.TabBarForegroundColor="#C797FF">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MovieDetailPage}"
-        Route="MainPage" />
+    <ShellContent Title="Sign in" ContentTemplate="{DataTemplate local:LoginPage}" Route="LoginPage" Shell.FlyoutItemIsVisible="False" Shell.TabBarIsVisible="False" />
 
+    <TabBar>
+        <ShellContent Title="Ana Sayfa" ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" Icon="movibe_nav_home.png" />
+
+        <ShellContent Title="Sana Özel" ContentTemplate="{DataTemplate local:RecommendationsPage}" Route="RecommendationsPage" Icon="movibe_nav_for_you.png" />
+
+        <ShellContent Title="Keşfet" ContentTemplate="{DataTemplate local:MovieSearchPage}" Route="MovieSearchPage" Icon="movibe_nav_search.png" />
+
+        <ShellContent Title="Sosyal" ContentTemplate="{DataTemplate local:FriendsPage}" Route="FriendsPage" Icon="movibe_nav_social.png" />
+
+        <ShellContent Title="Profil" ContentTemplate="{DataTemplate local:ProfilePage}" Route="ProfilePage" Icon="movibe_nav_profile.png" />
+    </TabBar>
 </Shell>

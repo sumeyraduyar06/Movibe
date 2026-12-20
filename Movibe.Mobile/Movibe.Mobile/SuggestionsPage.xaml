@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Movibe.Mobile"
+             x:Class="Movibe.Mobile.SuggestionsPage"
+             Title="Film Tavsiyeleri"
+             BackgroundColor="#100E14">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*"
+          Padding="24"
+          RowSpacing="16">
+
+        <!-- Başlık -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" VerticalOptions="Center">
+            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                <Label Text="Film Tavsiyeleri"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       TextColor="#FAF6FF" />
+                <Label Text="Arkadaşlarınızdan gelen ve gönderdiğiniz film önerileri."
+                       FontSize="13"
+                       TextColor="#AAA3B5" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="1"
+                    Text="Yenile"
+                    FontSize="12"
+                    Padding="12,6"
+                    CornerRadius="10"
+                    BackgroundColor="#211C28"
+                    TextColor="#C797FF"
+                    VerticalOptions="Center"
+                    Clicked="OnRefreshClicked" />
+        </Grid>
+
+        <!-- 2 Sekme: Gelenler / Gönderilenler -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Button x:Name="ReceivedTabButton"
+                    Grid.Column="0"
+                    Text="Gelenler"
+                    FontSize="14"
+                    FontAttributes="Bold"
+                    Padding="12,10"
+                    CornerRadius="12"
+                    BackgroundColor="#C797FF"
+                    TextColor="#100E14"
+                    Clicked="OnReceivedTabClicked" />
+
+            <Button x:Name="SentTabButton"
+                    Grid.Column="1"
+                    Text="Gönderilenler"
+                    FontSize="14"
+                    FontAttributes="Bold"
+                    Padding="12,10"
+                    CornerRadius="12"
+                    BackgroundColor="#211C28"
+                    TextColor="#AAA3B5"
+                    Clicked="OnSentTabClicked" />
+        </Grid>
+
+        <ActivityIndicator x:Name="LoadingIndicator"
+                           Grid.Row="2"
+                           IsRunning="False"
+                           IsVisible="False"
+                           Color="#C797FF"
+                           HorizontalOptions="Center" />
+
+        <CollectionView x:Name="SuggestionsCollectionView"
+                        Grid.Row="3"
+                        SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24"
+                                     VerticalOptions="Center"
+                                     HorizontalOptions="Center"
+                                     Spacing="8">
+                    <Label x:Name="EmptyStateLabel"
+                           Text="Henüz gelen film tavsiyesi bulunmuyor."
+                           FontSize="15"
+                           TextColor="#AAA3B5"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:SuggestionRow">
+                    <Border BackgroundColor="#211C28"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 14"
+                            Padding="14"
+                            Margin="0,0,0,12">
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+
+                                <!-- Film Posteri veya Yer Tutucu -->
+                                <Border Grid.Column="0"
+                                        WidthRequest="72"
+                                        HeightRequest="108"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 10"
+                                        BackgroundColor="#18141F"
+                                        VerticalOptions="Start">
+                                    <Grid>
+                                        <Label Text="Afiş Yok"
+                                               IsVisible="{Binding ShowPosterPlaceholder}"
+                                               FontSize="11"
+                                               TextColor="#AAA3B5"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalTextAlignment="Center" />
+                                        <Image Source="{Binding PosterUrl}"
+                                               IsVisible="{Binding HasPoster}"
+                                               Aspect="AspectFill"
+                                               WidthRequest="72"
+                                               HeightRequest="108" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Film ve Tavsiye Bilgileri -->
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="{Binding MovieTitle}"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           TextColor="#FAF6FF"
+                                           MaxLines="2"
+                                           LineBreakMode="TailTruncation" />
+
+                                    <Label Text="{Binding ReleaseYearDisplay}"
+                                           IsVisible="{Binding HasReleaseYear}"
+                                           FontSize="12"
+                                           TextColor="#AAA3B5" />
+
+                                    <Label Text="{Binding CounterpartyText}"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           TextColor="#C797FF" />
+
+                                    <Label Text="{Binding Message}"
+                                           IsVisible="{Binding HasMessage}"
+                                           FontSize="13"
+                                           TextColor="#FAF6FF"
+                                           LineBreakMode="WordWrap"
+                                           Margin="0,4,0,0" />
+
+                                    <Label Text="{Binding CreatedAtDisplay}"
+                                           FontSize="11"
+                                           TextColor="#AAA3B5"
+                                           Margin="0,4,0,0" />
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <Button Grid.Column="0"
+                                        Text="Film Detayı"
+                                        FontSize="13"
+                                        FontAttributes="Bold"
+                                        Padding="12,8"
+                                        CornerRadius="10"
+                                        BackgroundColor="#C797FF"
+                                        TextColor="#100E14"
+                                        CommandParameter="{Binding .}"
+                                        Clicked="OnMovieDetailClicked" />
+
+                                <Button Grid.Column="1"
+                                        Text="Sil"
+                                        FontSize="13"
+                                        Padding="16,8"
+                                        CornerRadius="10"
+                                        BackgroundColor="#3A1E2B"
+                                        TextColor="#FF8FA3"
+                                        CommandParameter="{Binding .}"
+                                        Clicked="OnDeleteSuggestionClicked" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

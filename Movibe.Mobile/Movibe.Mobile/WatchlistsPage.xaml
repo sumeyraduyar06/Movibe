@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Movibe.Mobile.WatchlistsPage"
+    Title="İzleme listelerim"
+    BackgroundColor="#100E14">
+
+    <Grid Padding="24" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="16">
+        <Label Text="Movibe"
+               FontSize="26"
+               FontAttributes="Bold"
+               TextColor="#C797FF" />
+
+        <Label Grid.Row="1"
+               Text="İzleme listelerim"
+               FontSize="24"
+               FontAttributes="Bold"
+               TextColor="#FAF6FF" />
+
+        <Picker x:Name="WatchlistPicker"
+                SelectedIndexChanged="OnWatchlistChanged"
+                Grid.Row="2"
+                Title="Bir liste seç"
+                TitleColor="#C797FF"
+                ItemDisplayBinding="{Binding Name}"
+                TextColor="#FAF6FF"
+                BackgroundColor="#211C28" />
+
+        <CollectionView x:Name="WatchlistMovies"
+                        Grid.Row="3"
+                        SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <VerticalStackLayout Padding="0,8" Spacing="4">
+                        <Label Text="{Binding Title}"
+       FontSize="18"
+       TextColor="#FAF6FF"
+       Padding="0,8">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnMovieTitleTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                        <Label Text="{Binding StatusText}"
+           FontSize="14"
+           TextColor="#C797FF" />
+
+                        <Button Text="{Binding StatusButtonText}"
+            Clicked="OnChangeStatusClicked"
+            BackgroundColor="#211C28"
+            TextColor="#C797FF" />
+
+                        <Button Text="Listeden çıkar"
+            Clicked="OnRemoveMovieClicked"
+            BackgroundColor="#211C28"
+            TextColor="#C797FF" />
+                        </VerticalStackLayout>
+                    
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

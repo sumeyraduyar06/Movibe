@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Movibe.Mobile.RecommendationsPage"
+             BackgroundColor="#100E14"
+             Title="Sana Özel">
+
+    <Grid Padding="20"
+          RowDefinitions="Auto,Auto,*"
+          RowSpacing="14">
+
+        <Grid ColumnDefinitions="*,Auto">
+
+            <Label Text="Sana Özel"
+                   FontSize="26"
+                   FontAttributes="Bold"
+                   TextColor="#C797FF"
+                   VerticalOptions="Center" />
+
+            <Button Grid.Column="1"
+                    Text="Yenile"
+                    BackgroundColor="#211C28"
+                    TextColor="#C797FF"
+                    Clicked="OnRefreshClicked" />
+
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="1" Spacing="8">
+
+            <Label Text="Film zevkine göre seçtiğimiz öneriler"
+                   TextColor="#FAF6FF"
+                   FontSize="14" />
+
+            <ActivityIndicator x:Name="LoadingIndicator"
+                               Color="#C797FF"
+                               IsVisible="False" />
+
+            <Label x:Name="StatusLabel"
+                   TextColor="#C797FF"
+                   FontSize="13" />
+
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="2"
+                        x:Name="RecommendationsList"
+                        SelectionMode="Single"
+                        SelectionChanged="OnMovieSelected">
+
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical"
+                                 Span="2"
+                                 HorizontalItemSpacing="12"
+                                 VerticalItemSpacing="16" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+
+                    <VerticalStackLayout Spacing="6">
+
+                        <Image Source="{Binding Movie.PosterUrl}"
+                               HeightRequest="200"
+                               Aspect="AspectFill"
+                               BackgroundColor="#211C28" />
+
+                        <Label Text="{Binding Movie.Title}"
+                               FontAttributes="Bold"
+                               TextColor="#FAF6FF"
+                               MaxLines="2"
+                               LineBreakMode="TailTruncation" />
+
+                        <Label Text="{Binding Movie.ReleaseYear}"
+                               FontSize="13"
+                               TextColor="#FAF6FF" />
+
+                        <Label Text="{Binding PredictedScore, StringFormat='Tahmin: {0:F1}/5', TargetNullValue='Tür önerisi'}"
+                               FontSize="13"
+                               TextColor="#C797FF" />
+
+                    </VerticalStackLayout>
+
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>

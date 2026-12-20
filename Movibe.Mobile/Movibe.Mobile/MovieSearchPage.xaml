@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Movibe.Mobile.MovieSearchPage"
+    Title="Film ara"
+    BackgroundColor="#100E14">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Listelerim"
+                 Order="Primary"
+                 Clicked="OnWatchlistsClicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid Padding="24" RowDefinitions="Auto,Auto,*" RowSpacing="16">
+
+        <Label Text="Movibe"
+               FontSize="26"
+               FontAttributes="Bold"
+               TextColor="#C797FF" />
+
+        <SearchBar x:Name="MovieSearchBar"
+                   SearchButtonPressed="OnSearchButtonPressed"
+                   Grid.Row="1"
+                   Placeholder="Film adı yaz"
+                   PlaceholderColor="#B6A9C4"
+                   TextColor="#FAF6FF"
+                   BackgroundColor="#211C28" />
+
+        <CollectionView x:Name="MovieResults"
+                        SelectionChanged="OnMovieSelected"
+                        Grid.Row="2"
+                        SelectionMode="Single">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Label Text="{Binding Title}"
+                           Padding="12"
+                           FontSize="18"
+                           TextColor="#FAF6FF" />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>
